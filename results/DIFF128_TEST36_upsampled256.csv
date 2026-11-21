@@ -1,0 +1,4 @@
+run,anatomy,n,whole_psnr,whole_ssim,whole_msssim,body_psnr,body_ssim,body_msssim,body_mae_hu
+Diffusion128,BRAIN,17,26.9595,0.8696,0.8595,24.1615,0.7661,0.7818,223.81
+Diffusion128,PELVIS,19,26.4663,0.8363,0.8176,25.1606,0.7942,0.7972,202.88
+Diffusion128,ALL,36,26.6992,0.8520,0.8374,24.6888,0.7809,0.7899,212.76

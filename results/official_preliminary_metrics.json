@@ -1,0 +1,27 @@
+{
+  "phase": "Preliminary test Task2 - CBCT",
+  "submission": "d94c7272-f675-407e-868b-ca5cd0330ff3",
+  "evaluation": "42048cef-0402-4175-b94b-8730a196c46e",
+  "result_created": "2026-11-11T01:29:00+08:00",
+  "position_on_leaderboard": 15,
+  "n_cases": 9,
+  "aggregates": {
+    "mae_hu": 99.559,
+    "psnr_db": 27.494,
+    "ms_ssim": 0.9045,
+    "dice": 0.7014,
+    "hd95_mm": 10.364
+  },
+  "per_case": [
+    {"mae": 65.05, "psnr": 30.93, "ms_ssim": 0.9586, "dice": 0.7940, "hd95": 6.44},
+    {"mae": 63.82, "psnr": 30.70, "ms_ssim": 0.9507, "dice": 0.7668, "hd95": 10.99},
+    {"mae": 195.60, "psnr": 21.87, "ms_ssim": 0.7623, "dice": 0.6920, "hd95": 10.61},
+    {"mae": 71.35, "psnr": 28.36, "ms_ssim": 0.9002, "dice": 0.5132, "hd95": 10.69},
+    {"mae": 118.37, "psnr": 25.94, "ms_ssim": 0.9065, "dice": 0.7226, "hd95": 9.34},
+    {"mae": 83.77, "psnr": 29.36, "ms_ssim": 0.9402, "dice": 0.7365, "hd95": 13.01},
+    {"mae": 74.51, "psnr": 30.06, "ms_ssim": 0.9246, "dice": 0.7342, "hd95": 13.59},
+    {"mae": 119.82, "psnr": 25.03, "ms_ssim": 0.9320, "dice": 0.7673, "hd95": 4.10},
+    {"mae": 103.74, "psnr": 25.21, "ms_ssim": 0.8652, "dice": 0.5864, "hd95": 14.51}
+  ],
+  "note": "官网 Preliminary 阶段 9 例。本地测试集（26 例/部位，配准口径）为 MAE 57.1 / PSNR 32.34 / MS-SSIM 0.9664，与官网存在显著差距。"
+}

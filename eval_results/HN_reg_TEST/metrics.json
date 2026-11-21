@@ -1,0 +1,106 @@
+{
+  "aggregate": {
+    "HN": {
+      "n": 12.0,
+      "psnr_body": 28.741395791371662,
+      "mae_body_hu": 89.85636456807454
+    },
+    "ALL": {
+      "n": 12.0,
+      "psnr_body": 28.741395791371662,
+      "mae_body_hu": 89.85636456807454
+    }
+  },
+  "rows": [
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNA026",
+      "psnr_body": 31.21621322631836,
+      "mae_body_hu": 64.56926727294922,
+      "n_vox": 1481717
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNA046",
+      "psnr_body": 29.882221221923828,
+      "mae_body_hu": 83.24540710449219,
+      "n_vox": 1557440
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNA082",
+      "psnr_body": 29.080081939697266,
+      "mae_body_hu": 89.2415542602539,
+      "n_vox": 1706380
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNA087",
+      "psnr_body": 27.910144805908203,
+      "mae_body_hu": 95.53260803222656,
+      "n_vox": 1238832
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNA111",
+      "psnr_body": 27.741741180419922,
+      "mae_body_hu": 98.34380340576172,
+      "n_vox": 1609400
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNB006",
+      "psnr_body": 27.579940795898438,
+      "mae_body_hu": 92.34891510009766,
+      "n_vox": 1212965
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNB011",
+      "psnr_body": 29.43722152709961,
+      "mae_body_hu": 89.166015625,
+      "n_vox": 1504403
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNB023",
+      "psnr_body": 28.231184005737305,
+      "mae_body_hu": 97.97968292236328,
+      "n_vox": 1909780
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNB043",
+      "psnr_body": 28.429370880126953,
+      "mae_body_hu": 92.36605834960938,
+      "n_vox": 1647710
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNB061",
+      "psnr_body": 28.174785614013672,
+      "mae_body_hu": 95.59591674804688,
+      "n_vox": 1492427
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNB063",
+      "psnr_body": 28.91089630126953,
+      "mae_body_hu": 86.6063461303711,
+      "n_vox": 1696801
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNB081",
+      "psnr_body": 28.302947998046875,
+      "mae_body_hu": 93.28079986572266,
+      "n_vox": 1205317
+    }
+  ],
+  "models": [
+    "hn"
+  ],
+  "tta": "none",
+  "split_file": "splits\\seed42_2025_HN.json",
+  "subset": "test"
+}

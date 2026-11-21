@@ -1,0 +1,203 @@
+{
+  "aggregate": {
+    "HN": {
+      "n": 26.0,
+      "psnr_body": 26.04983483828031,
+      "mae_body_hu": 126.53784825251653
+    },
+    "ALL": {
+      "n": 26.0,
+      "psnr_body": 26.04983483828031,
+      "mae_body_hu": 126.53784825251653
+    }
+  },
+  "rows": [
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNA026",
+      "psnr_body": 28.934852600097656,
+      "mae_body_hu": 83.67710876464844,
+      "n_vox": 1481717
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNA046",
+      "psnr_body": 27.62843894958496,
+      "mae_body_hu": 105.46975708007812,
+      "n_vox": 1557440
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNA082",
+      "psnr_body": 26.281003952026367,
+      "mae_body_hu": 118.65165710449219,
+      "n_vox": 1706380
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNA087",
+      "psnr_body": 23.751224517822266,
+      "mae_body_hu": 166.42034912109375,
+      "n_vox": 1238832
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNA111",
+      "psnr_body": 21.06393051147461,
+      "mae_body_hu": 269.9915771484375,
+      "n_vox": 1609400
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNB006",
+      "psnr_body": 25.937679290771484,
+      "mae_body_hu": 116.67675018310547,
+      "n_vox": 1212965
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNB011",
+      "psnr_body": 26.825439453125,
+      "mae_body_hu": 111.98091125488281,
+      "n_vox": 1504403
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNB023",
+      "psnr_body": 25.41000747680664,
+      "mae_body_hu": 162.53536987304688,
+      "n_vox": 1909780
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNB043",
+      "psnr_body": 26.070051193237305,
+      "mae_body_hu": 119.72735595703125,
+      "n_vox": 1647710
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNB061",
+      "psnr_body": 24.831201553344727,
+      "mae_body_hu": 134.60821533203125,
+      "n_vox": 1492427
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNB063",
+      "psnr_body": 27.14963722229004,
+      "mae_body_hu": 103.87273406982422,
+      "n_vox": 1696801
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNB081",
+      "psnr_body": 25.579679489135742,
+      "mae_body_hu": 117.97698211669922,
+      "n_vox": 1205317
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNB111",
+      "psnr_body": 24.289026260375977,
+      "mae_body_hu": 147.66749572753906,
+      "n_vox": 1524212
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNC036",
+      "psnr_body": 29.174272537231445,
+      "mae_body_hu": 83.65421295166016,
+      "n_vox": 1467656
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNC062",
+      "psnr_body": 27.347644805908203,
+      "mae_body_hu": 93.27808380126953,
+      "n_vox": 1588716
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNC063",
+      "psnr_body": 27.060251235961914,
+      "mae_body_hu": 103.55514526367188,
+      "n_vox": 1501079
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNC074",
+      "psnr_body": 27.445642471313477,
+      "mae_body_hu": 97.58200073242188,
+      "n_vox": 1456572
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNC078",
+      "psnr_body": 26.968448638916016,
+      "mae_body_hu": 107.71428680419922,
+      "n_vox": 1201509
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNC101",
+      "psnr_body": 27.856250762939453,
+      "mae_body_hu": 100.03048706054688,
+      "n_vox": 1744418
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNE010",
+      "psnr_body": 28.13504409790039,
+      "mae_body_hu": 99.96473693847656,
+      "n_vox": 928426
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNE011",
+      "psnr_body": 25.953271865844727,
+      "mae_body_hu": 120.92698669433594,
+      "n_vox": 1582352
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNE012",
+      "psnr_body": 26.467571258544922,
+      "mae_body_hu": 117.23658752441406,
+      "n_vox": 1035583
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNE024",
+      "psnr_body": 23.618200302124023,
+      "mae_body_hu": 165.02957153320312,
+      "n_vox": 1178239
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNE070",
+      "psnr_body": 24.065135955810547,
+      "mae_body_hu": 153.8001708984375,
+      "n_vox": 1351727
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNE083",
+      "psnr_body": 25.419368743896484,
+      "mae_body_hu": 134.13778686523438,
+      "n_vox": 1024075
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNE084",
+      "psnr_body": 24.03243064880371,
+      "mae_body_hu": 153.81773376464844,
+      "n_vox": 1054667
+    }
+  ],
+  "ckpt": "checkpoints\\unet256_2025_HN\\best.pt",
+  "split_file": "splits\\seed42_2025_HN.json",
+  "subset": "test",
+  "spatial_size": 256,
+  "cache_dir": "D:\\0_docs\\huhengzhang\\code\\dataset\\SynthRAD2025_Task2\\cache256"
+}

@@ -1,0 +1,278 @@
+{
+  "aggregate": {
+    "BRAIN": {
+      "n": 17.0,
+      "psnr_body": 27.865299785838406,
+      "mae_body_hu": 99.1356548982508
+    },
+    "PELVIS": {
+      "n": 19.0,
+      "psnr_body": 28.33735606544896,
+      "mae_body_hu": 80.42350106490285
+    },
+    "ALL": {
+      "n": 36.0,
+      "psnr_body": 28.114440600077312,
+      "mae_body_hu": 89.2597959306505
+    }
+  },
+  "rows": [
+    {
+      "anatomy": "BRAIN",
+      "subj_id": "2BA028",
+      "psnr_body": 31.01835060119629,
+      "mae_body_hu": 61.80836868286133,
+      "n_vox": 7219049
+    },
+    {
+      "anatomy": "BRAIN",
+      "subj_id": "2BA051",
+      "psnr_body": 28.546602249145508,
+      "mae_body_hu": 73.09613037109375,
+      "n_vox": 7446812
+    },
+    {
+      "anatomy": "BRAIN",
+      "subj_id": "2BA066",
+      "psnr_body": 29.645931243896484,
+      "mae_body_hu": 68.9913558959961,
+      "n_vox": 5887697
+    },
+    {
+      "anatomy": "BRAIN",
+      "subj_id": "2BA088",
+      "psnr_body": 28.974706649780273,
+      "mae_body_hu": 78.49028015136719,
+      "n_vox": 7779700
+    },
+    {
+      "anatomy": "BRAIN",
+      "subj_id": "2BB007",
+      "psnr_body": 29.766109466552734,
+      "mae_body_hu": 67.89111328125,
+      "n_vox": 6029042
+    },
+    {
+      "anatomy": "BRAIN",
+      "subj_id": "2BB017",
+      "psnr_body": 29.12748146057129,
+      "mae_body_hu": 73.16593933105469,
+      "n_vox": 5977299
+    },
+    {
+      "anatomy": "BRAIN",
+      "subj_id": "2BB059",
+      "psnr_body": 30.370805740356445,
+      "mae_body_hu": 66.92076873779297,
+      "n_vox": 5719104
+    },
+    {
+      "anatomy": "BRAIN",
+      "subj_id": "2BB079",
+      "psnr_body": 30.55426788330078,
+      "mae_body_hu": 65.87261962890625,
+      "n_vox": 5589379
+    },
+    {
+      "anatomy": "BRAIN",
+      "subj_id": "2BB173",
+      "psnr_body": 30.01993179321289,
+      "mae_body_hu": 71.12244415283203,
+      "n_vox": 5461894
+    },
+    {
+      "anatomy": "BRAIN",
+      "subj_id": "2BC002",
+      "psnr_body": 17.798669815063477,
+      "mae_body_hu": 296.4089660644531,
+      "n_vox": 4332689
+    },
+    {
+      "anatomy": "BRAIN",
+      "subj_id": "2BC017",
+      "psnr_body": 29.23485565185547,
+      "mae_body_hu": 76.56730651855469,
+      "n_vox": 7018912
+    },
+    {
+      "anatomy": "BRAIN",
+      "subj_id": "2BC023",
+      "psnr_body": 24.03277587890625,
+      "mae_body_hu": 141.91188049316406,
+      "n_vox": 4890253
+    },
+    {
+      "anatomy": "BRAIN",
+      "subj_id": "2BC030",
+      "psnr_body": 27.711353302001953,
+      "mae_body_hu": 97.37909698486328,
+      "n_vox": 5666453
+    },
+    {
+      "anatomy": "BRAIN",
+      "subj_id": "2BC033",
+      "psnr_body": 28.229093551635742,
+      "mae_body_hu": 78.54204559326172,
+      "n_vox": 5483656
+    },
+    {
+      "anatomy": "BRAIN",
+      "subj_id": "2BC040",
+      "psnr_body": 25.14704704284668,
+      "mae_body_hu": 164.2032928466797,
+      "n_vox": 5305052
+    },
+    {
+      "anatomy": "BRAIN",
+      "subj_id": "2BC076",
+      "psnr_body": 27.049739837646484,
+      "mae_body_hu": 90.98604583740234,
+      "n_vox": 5243048
+    },
+    {
+      "anatomy": "BRAIN",
+      "subj_id": "2BC086",
+      "psnr_body": 26.48237419128418,
+      "mae_body_hu": 111.94847869873047,
+      "n_vox": 6013382
+    },
+    {
+      "anatomy": "PELVIS",
+      "subj_id": "2PA001",
+      "psnr_body": 30.780752182006836,
+      "mae_body_hu": 58.78862380981445,
+      "n_vox": 3877433
+    },
+    {
+      "anatomy": "PELVIS",
+      "subj_id": "2PA006",
+      "psnr_body": 26.535049438476562,
+      "mae_body_hu": 108.73958587646484,
+      "n_vox": 4546949
+    },
+    {
+      "anatomy": "PELVIS",
+      "subj_id": "2PA011",
+      "psnr_body": 21.83230972290039,
+      "mae_body_hu": 109.74705505371094,
+      "n_vox": 3743237
+    },
+    {
+      "anatomy": "PELVIS",
+      "subj_id": "2PA047",
+      "psnr_body": 25.363876342773438,
+      "mae_body_hu": 120.82810974121094,
+      "n_vox": 3528877
+    },
+    {
+      "anatomy": "PELVIS",
+      "subj_id": "2PA051",
+      "psnr_body": 30.34999656677246,
+      "mae_body_hu": 68.12065124511719,
+      "n_vox": 3746186
+    },
+    {
+      "anatomy": "PELVIS",
+      "subj_id": "2PA059",
+      "psnr_body": 30.45793914794922,
+      "mae_body_hu": 68.3096694946289,
+      "n_vox": 3880623
+    },
+    {
+      "anatomy": "PELVIS",
+      "subj_id": "2PA095",
+      "psnr_body": 27.504268646240234,
+      "mae_body_hu": 85.93221282958984,
+      "n_vox": 4375805
+    },
+    {
+      "anatomy": "PELVIS",
+      "subj_id": "2PB007",
+      "psnr_body": 27.784534454345703,
+      "mae_body_hu": 78.55248260498047,
+      "n_vox": 3803461
+    },
+    {
+      "anatomy": "PELVIS",
+      "subj_id": "2PB027",
+      "psnr_body": 28.60927963256836,
+      "mae_body_hu": 73.15337371826172,
+      "n_vox": 3785521
+    },
+    {
+      "anatomy": "PELVIS",
+      "subj_id": "2PB081",
+      "psnr_body": 26.777515411376953,
+      "mae_body_hu": 114.02410888671875,
+      "n_vox": 3704369
+    },
+    {
+      "anatomy": "PELVIS",
+      "subj_id": "2PB104",
+      "psnr_body": 29.85425567626953,
+      "mae_body_hu": 66.44547271728516,
+      "n_vox": 3625753
+    },
+    {
+      "anatomy": "PELVIS",
+      "subj_id": "2PC011",
+      "psnr_body": 28.887226104736328,
+      "mae_body_hu": 72.11325073242188,
+      "n_vox": 2090903
+    },
+    {
+      "anatomy": "PELVIS",
+      "subj_id": "2PC016",
+      "psnr_body": 27.1120662689209,
+      "mae_body_hu": 89.00273132324219,
+      "n_vox": 2114043
+    },
+    {
+      "anatomy": "PELVIS",
+      "subj_id": "2PC033",
+      "psnr_body": 31.492528915405273,
+      "mae_body_hu": 55.449317932128906,
+      "n_vox": 2102009
+    },
+    {
+      "anatomy": "PELVIS",
+      "subj_id": "2PC034",
+      "psnr_body": 28.49178695678711,
+      "mae_body_hu": 75.1858901977539,
+      "n_vox": 2186964
+    },
+    {
+      "anatomy": "PELVIS",
+      "subj_id": "2PC049",
+      "psnr_body": 27.67948341369629,
+      "mae_body_hu": 85.8918685913086,
+      "n_vox": 1948379
+    },
+    {
+      "anatomy": "PELVIS",
+      "subj_id": "2PC056",
+      "psnr_body": 29.54297637939453,
+      "mae_body_hu": 66.61565399169922,
+      "n_vox": 2225960
+    },
+    {
+      "anatomy": "PELVIS",
+      "subj_id": "2PC065",
+      "psnr_body": 30.014347076416016,
+      "mae_body_hu": 65.94381713867188,
+      "n_vox": 1948894
+    },
+    {
+      "anatomy": "PELVIS",
+      "subj_id": "2PC094",
+      "psnr_body": 29.33957290649414,
+      "mae_body_hu": 65.20264434814453,
+      "n_vox": 2214562
+    }
+  ],
+  "ckpt": "checkpoints\\unet256\\best.pt",
+  "split_file": "splits\\seed42_288_36_36.json",
+  "subset": "test",
+  "spatial_size": 256,
+  "cache_dir": "D:\\0_docs\\huhengzhang\\code\\CBCT2CT_2.5D\\data\\real_cache256"
+}

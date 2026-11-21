@@ -1,0 +1,6 @@
+﻿timm==1.0.31
+SimpleITK
+numpy
+scipy
+evalutils==0.3.1
+python-dotenv

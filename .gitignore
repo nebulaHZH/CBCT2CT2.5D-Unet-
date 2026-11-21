@@ -1,0 +1,44 @@
+# data and model weights (too large)
+checkpoints/
+predictions/
+*.pt
+*.pth
+*.npy
+*.npz
+*.mha
+*.nii
+*.nii.gz
+
+# container artifacts
+submit/dist/
+submit/test/
+submit/models/
+*.tar
+*.tar.gz
+
+# experiment logs and history
+experiments/
+logs/
+runs/
+*.log
+
+# figures and pdfs
+figs/
+*.pdf
+
+# IDE
+.idea/
+.vscode/
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# os
+.DS_Store
+Thumbs.db
+results/figures/

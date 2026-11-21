@@ -1,0 +1,577 @@
+{
+  "aggregate": {
+    "AB": {
+      "n": 26.0,
+      "psnr_body": 23.874599163348858,
+      "mae_body_hu": 196.27945181039664
+    },
+    "HN": {
+      "n": 26.0,
+      "psnr_body": 22.659632242642918,
+      "mae_body_hu": 224.4256374652569
+    },
+    "TH": {
+      "n": 26.0,
+      "psnr_body": 23.72487134199876,
+      "mae_body_hu": 198.20992279052734
+    },
+    "ALL": {
+      "n": 78.0,
+      "psnr_body": 23.419700915996845,
+      "mae_body_hu": 206.3050040220603
+    }
+  },
+  "rows": [
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABA044",
+      "psnr_body": 27.45153045654297,
+      "mae_body_hu": 114.33319091796875,
+      "n_vox": 1475176
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABA046",
+      "psnr_body": 23.11273193359375,
+      "mae_body_hu": 211.60226440429688,
+      "n_vox": 977723
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABA071",
+      "psnr_body": 24.556015014648438,
+      "mae_body_hu": 197.18199157714844,
+      "n_vox": 1778734
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABA075",
+      "psnr_body": 22.90845489501953,
+      "mae_body_hu": 205.01556396484375,
+      "n_vox": 2284384
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABA091",
+      "psnr_body": 21.114212036132812,
+      "mae_body_hu": 264.30169677734375,
+      "n_vox": 728629
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABA094",
+      "psnr_body": 24.91083526611328,
+      "mae_body_hu": 169.2065887451172,
+      "n_vox": 1759945
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABA143",
+      "psnr_body": 24.971773147583008,
+      "mae_body_hu": 174.37303161621094,
+      "n_vox": 1986462
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABB004",
+      "psnr_body": 23.96186637878418,
+      "mae_body_hu": 200.7263946533203,
+      "n_vox": 1459405
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABB006",
+      "psnr_body": 24.618938446044922,
+      "mae_body_hu": 194.9936065673828,
+      "n_vox": 1923656
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABB013",
+      "psnr_body": 22.06661605834961,
+      "mae_body_hu": 260.0559997558594,
+      "n_vox": 2337884
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABB066",
+      "psnr_body": 23.269987106323242,
+      "mae_body_hu": 213.89450073242188,
+      "n_vox": 1543644
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABB091",
+      "psnr_body": 23.47968864440918,
+      "mae_body_hu": 218.94683837890625,
+      "n_vox": 1794448
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABB095",
+      "psnr_body": 26.50865364074707,
+      "mae_body_hu": 137.2791748046875,
+      "n_vox": 1804772
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABB101",
+      "psnr_body": 24.008920669555664,
+      "mae_body_hu": 161.4616241455078,
+      "n_vox": 1060351
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABC017",
+      "psnr_body": 23.682125091552734,
+      "mae_body_hu": 212.82159423828125,
+      "n_vox": 1655749
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABC093",
+      "psnr_body": 23.457008361816406,
+      "mae_body_hu": 218.720947265625,
+      "n_vox": 1619755
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABC129",
+      "psnr_body": 24.684738159179688,
+      "mae_body_hu": 178.24310302734375,
+      "n_vox": 1536016
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABC177",
+      "psnr_body": 23.642255783081055,
+      "mae_body_hu": 215.91421508789062,
+      "n_vox": 2195017
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABC230",
+      "psnr_body": 23.306997299194336,
+      "mae_body_hu": 228.554443359375,
+      "n_vox": 1811373
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABE107",
+      "psnr_body": 24.0450439453125,
+      "mae_body_hu": 155.03656005859375,
+      "n_vox": 1656220
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABE130",
+      "psnr_body": 22.941341400146484,
+      "mae_body_hu": 219.8873748779297,
+      "n_vox": 1283216
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABE136",
+      "psnr_body": 22.734086990356445,
+      "mae_body_hu": 194.10464477539062,
+      "n_vox": 1211162
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABE147",
+      "psnr_body": 21.96389389038086,
+      "mae_body_hu": 231.00076293945312,
+      "n_vox": 955761
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABE174",
+      "psnr_body": 25.063493728637695,
+      "mae_body_hu": 147.07736206054688,
+      "n_vox": 988936
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABE203",
+      "psnr_body": 23.471487045288086,
+      "mae_body_hu": 188.51116943359375,
+      "n_vox": 1155305
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABE209",
+      "psnr_body": 24.806882858276367,
+      "mae_body_hu": 190.02110290527344,
+      "n_vox": 1511792
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNA026",
+      "psnr_body": 23.88840103149414,
+      "mae_body_hu": 184.06394958496094,
+      "n_vox": 1481717
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNA046",
+      "psnr_body": 24.311750411987305,
+      "mae_body_hu": 178.76242065429688,
+      "n_vox": 1557440
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNA082",
+      "psnr_body": 23.497724533081055,
+      "mae_body_hu": 198.56137084960938,
+      "n_vox": 1706380
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNA087",
+      "psnr_body": 20.676591873168945,
+      "mae_body_hu": 289.1425476074219,
+      "n_vox": 1238832
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNA111",
+      "psnr_body": 24.38288688659668,
+      "mae_body_hu": 179.98248291015625,
+      "n_vox": 1609400
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNB006",
+      "psnr_body": 22.070398330688477,
+      "mae_body_hu": 210.1632080078125,
+      "n_vox": 1212965
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNB011",
+      "psnr_body": 24.349899291992188,
+      "mae_body_hu": 172.9600830078125,
+      "n_vox": 1504403
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNB023",
+      "psnr_body": 24.312305450439453,
+      "mae_body_hu": 163.48696899414062,
+      "n_vox": 1909780
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNB043",
+      "psnr_body": 23.161182403564453,
+      "mae_body_hu": 186.6437530517578,
+      "n_vox": 1647710
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNB061",
+      "psnr_body": 22.5177001953125,
+      "mae_body_hu": 216.29583740234375,
+      "n_vox": 1492427
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNB063",
+      "psnr_body": 23.428558349609375,
+      "mae_body_hu": 197.9534149169922,
+      "n_vox": 1696801
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNB081",
+      "psnr_body": 22.498584747314453,
+      "mae_body_hu": 199.26513671875,
+      "n_vox": 1205317
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNB111",
+      "psnr_body": 22.706764221191406,
+      "mae_body_hu": 210.82456970214844,
+      "n_vox": 1524212
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNC036",
+      "psnr_body": 23.7706298828125,
+      "mae_body_hu": 207.5765380859375,
+      "n_vox": 1467656
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNC062",
+      "psnr_body": 21.61684226989746,
+      "mae_body_hu": 262.39361572265625,
+      "n_vox": 1588716
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNC063",
+      "psnr_body": 21.88739585876465,
+      "mae_body_hu": 260.91363525390625,
+      "n_vox": 1501079
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNC074",
+      "psnr_body": 22.157875061035156,
+      "mae_body_hu": 242.78045654296875,
+      "n_vox": 1456572
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNC078",
+      "psnr_body": 22.168323516845703,
+      "mae_body_hu": 244.26527404785156,
+      "n_vox": 1201509
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNC101",
+      "psnr_body": 22.672588348388672,
+      "mae_body_hu": 234.88670349121094,
+      "n_vox": 1744418
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNE010",
+      "psnr_body": 23.05837631225586,
+      "mae_body_hu": 225.6360626220703,
+      "n_vox": 928426
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNE011",
+      "psnr_body": 23.445388793945312,
+      "mae_body_hu": 206.87806701660156,
+      "n_vox": 1582352
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNE012",
+      "psnr_body": 21.877735137939453,
+      "mae_body_hu": 256.1301574707031,
+      "n_vox": 1035583
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNE024",
+      "psnr_body": 19.99068260192871,
+      "mae_body_hu": 318.0892639160156,
+      "n_vox": 1178239
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNE070",
+      "psnr_body": 21.868850708007812,
+      "mae_body_hu": 240.4248504638672,
+      "n_vox": 1351727
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNE083",
+      "psnr_body": 21.56498908996582,
+      "mae_body_hu": 270.1777648925781,
+      "n_vox": 1024075
+    },
+    {
+      "anatomy": "HN",
+      "subj_id": "2HNE084",
+      "psnr_body": 21.26801300048828,
+      "mae_body_hu": 276.8084411621094,
+      "n_vox": 1054667
+    },
+    {
+      "anatomy": "TH",
+      "subj_id": "2THA010",
+      "psnr_body": 25.500900268554688,
+      "mae_body_hu": 151.78907775878906,
+      "n_vox": 2732203
+    },
+    {
+      "anatomy": "TH",
+      "subj_id": "2THA091",
+      "psnr_body": 25.303665161132812,
+      "mae_body_hu": 154.37831115722656,
+      "n_vox": 1724039
+    },
+    {
+      "anatomy": "TH",
+      "subj_id": "2THA099",
+      "psnr_body": 23.376346588134766,
+      "mae_body_hu": 226.7369842529297,
+      "n_vox": 2804890
+    },
+    {
+      "anatomy": "TH",
+      "subj_id": "2THA108",
+      "psnr_body": 23.498592376708984,
+      "mae_body_hu": 218.93051147460938,
+      "n_vox": 2029884
+    },
+    {
+      "anatomy": "TH",
+      "subj_id": "2THB002",
+      "psnr_body": 23.66769790649414,
+      "mae_body_hu": 200.45115661621094,
+      "n_vox": 1740609
+    },
+    {
+      "anatomy": "TH",
+      "subj_id": "2THB011",
+      "psnr_body": 24.51758575439453,
+      "mae_body_hu": 190.32489013671875,
+      "n_vox": 1206172
+    },
+    {
+      "anatomy": "TH",
+      "subj_id": "2THB031",
+      "psnr_body": 25.315988540649414,
+      "mae_body_hu": 156.75196838378906,
+      "n_vox": 1954471
+    },
+    {
+      "anatomy": "TH",
+      "subj_id": "2THB041",
+      "psnr_body": 23.482072830200195,
+      "mae_body_hu": 178.38758850097656,
+      "n_vox": 1619599
+    },
+    {
+      "anatomy": "TH",
+      "subj_id": "2THB059",
+      "psnr_body": 22.367055892944336,
+      "mae_body_hu": 193.1475372314453,
+      "n_vox": 1423647
+    },
+    {
+      "anatomy": "TH",
+      "subj_id": "2THB095",
+      "psnr_body": 25.005857467651367,
+      "mae_body_hu": 150.7284698486328,
+      "n_vox": 1228917
+    },
+    {
+      "anatomy": "TH",
+      "subj_id": "2THB104",
+      "psnr_body": 23.639419555664062,
+      "mae_body_hu": 202.4991455078125,
+      "n_vox": 1552207
+    },
+    {
+      "anatomy": "TH",
+      "subj_id": "2THC025",
+      "psnr_body": 26.14311408996582,
+      "mae_body_hu": 154.7666778564453,
+      "n_vox": 1845191
+    },
+    {
+      "anatomy": "TH",
+      "subj_id": "2THC048",
+      "psnr_body": 23.821943283081055,
+      "mae_body_hu": 191.69166564941406,
+      "n_vox": 1911770
+    },
+    {
+      "anatomy": "TH",
+      "subj_id": "2THC074",
+      "psnr_body": 25.01002311706543,
+      "mae_body_hu": 159.7903594970703,
+      "n_vox": 1663761
+    },
+    {
+      "anatomy": "TH",
+      "subj_id": "2THC082",
+      "psnr_body": 22.878496170043945,
+      "mae_body_hu": 223.27597045898438,
+      "n_vox": 2073549
+    },
+    {
+      "anatomy": "TH",
+      "subj_id": "2THC084",
+      "psnr_body": 23.176536560058594,
+      "mae_body_hu": 231.1957550048828,
+      "n_vox": 1692172
+    },
+    {
+      "anatomy": "TH",
+      "subj_id": "2THC094",
+      "psnr_body": 22.500545501708984,
+      "mae_body_hu": 251.2518310546875,
+      "n_vox": 2468861
+    },
+    {
+      "anatomy": "TH",
+      "subj_id": "2THC111",
+      "psnr_body": 21.22284698486328,
+      "mae_body_hu": 285.20587158203125,
+      "n_vox": 1815247
+    },
+    {
+      "anatomy": "TH",
+      "subj_id": "2THC116",
+      "psnr_body": 23.587217330932617,
+      "mae_body_hu": 206.19512939453125,
+      "n_vox": 1765823
+    },
+    {
+      "anatomy": "TH",
+      "subj_id": "2THE030",
+      "psnr_body": 22.059673309326172,
+      "mae_body_hu": 249.93685913085938,
+      "n_vox": 1136877
+    },
+    {
+      "anatomy": "TH",
+      "subj_id": "2THE035",
+      "psnr_body": 24.72358512878418,
+      "mae_body_hu": 165.0386505126953,
+      "n_vox": 1018801
+    },
+    {
+      "anatomy": "TH",
+      "subj_id": "2THE066",
+      "psnr_body": 24.018112182617188,
+      "mae_body_hu": 178.0524444580078,
+      "n_vox": 1550469
+    },
+    {
+      "anatomy": "TH",
+      "subj_id": "2THE071",
+      "psnr_body": 21.46054458618164,
+      "mae_body_hu": 268.46636962890625,
+      "n_vox": 1383778
+    },
+    {
+      "anatomy": "TH",
+      "subj_id": "2THE092",
+      "psnr_body": 22.764476776123047,
+      "mae_body_hu": 194.37315368652344,
+      "n_vox": 1058943
+    },
+    {
+      "anatomy": "TH",
+      "subj_id": "2THE098",
+      "psnr_body": 24.94342803955078,
+      "mae_body_hu": 161.5343017578125,
+      "n_vox": 1207302
+    },
+    {
+      "anatomy": "TH",
+      "subj_id": "2THE100",
+      "psnr_body": 22.860929489135742,
+      "mae_body_hu": 208.55731201171875,
+      "n_vox": 1179274
+    }
+  ],
+  "ckpt": "checkpoints\\unet256_2025\\best.pt",
+  "split_file": "splits\\seed42_2025_774.json",
+  "subset": "test",
+  "spatial_size": 256,
+  "cache_dir": "D:\\0_docs\\huhengzhang\\code\\dataset\\SynthRAD2025_Task2\\cache256"
+}

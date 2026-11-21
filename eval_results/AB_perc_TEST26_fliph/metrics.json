@@ -1,0 +1,204 @@
+{
+  "aggregate": {
+    "AB": {
+      "n": 26.0,
+      "psnr_body": 26.741027171795185,
+      "mae_body_hu": 105.70080903860239
+    },
+    "ALL": {
+      "n": 26.0,
+      "psnr_body": 26.741027171795185,
+      "mae_body_hu": 105.70080903860239
+    }
+  },
+  "rows": [
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABA038",
+      "psnr_body": 29.272127151489258,
+      "mae_body_hu": 78.57649993896484,
+      "n_vox": 2348353
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABA065",
+      "psnr_body": 23.68413543701172,
+      "mae_body_hu": 154.35968017578125,
+      "n_vox": 684564
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABA068",
+      "psnr_body": 29.071674346923828,
+      "mae_body_hu": 77.1058349609375,
+      "n_vox": 1926410
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABA103",
+      "psnr_body": 26.22742462158203,
+      "mae_body_hu": 105.52532196044922,
+      "n_vox": 1419460
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABA136",
+      "psnr_body": 23.140247344970703,
+      "mae_body_hu": 149.7981414794922,
+      "n_vox": 951219
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABB033",
+      "psnr_body": 28.0169677734375,
+      "mae_body_hu": 91.011474609375,
+      "n_vox": 1895640
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABB047",
+      "psnr_body": 25.896074295043945,
+      "mae_body_hu": 119.6419906616211,
+      "n_vox": 1542531
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABB056",
+      "psnr_body": 28.562496185302734,
+      "mae_body_hu": 87.3534164428711,
+      "n_vox": 2056749
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABB061",
+      "psnr_body": 26.80423355102539,
+      "mae_body_hu": 101.69026947021484,
+      "n_vox": 1538183
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABB100",
+      "psnr_body": 29.031810760498047,
+      "mae_body_hu": 83.70185089111328,
+      "n_vox": 1813719
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABB115",
+      "psnr_body": 25.181068420410156,
+      "mae_body_hu": 122.43795776367188,
+      "n_vox": 1102670
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABB120",
+      "psnr_body": 27.343122482299805,
+      "mae_body_hu": 108.3931884765625,
+      "n_vox": 1723406
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABC010",
+      "psnr_body": 25.579879760742188,
+      "mae_body_hu": 107.11673736572266,
+      "n_vox": 1923403
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABC019",
+      "psnr_body": 26.104839324951172,
+      "mae_body_hu": 106.92889404296875,
+      "n_vox": 1301715
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABC040",
+      "psnr_body": 30.823728561401367,
+      "mae_body_hu": 61.40150833129883,
+      "n_vox": 1903717
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABC063",
+      "psnr_body": 26.320791244506836,
+      "mae_body_hu": 99.05608367919922,
+      "n_vox": 1533920
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABC116",
+      "psnr_body": 23.953399658203125,
+      "mae_body_hu": 138.86415100097656,
+      "n_vox": 1689734
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABC129",
+      "psnr_body": 28.909679412841797,
+      "mae_body_hu": 87.78922271728516,
+      "n_vox": 1536016
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABC137",
+      "psnr_body": 28.152629852294922,
+      "mae_body_hu": 91.1270980834961,
+      "n_vox": 2121573
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABC214",
+      "psnr_body": 25.043685913085938,
+      "mae_body_hu": 117.00237274169922,
+      "n_vox": 1555900
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABE114",
+      "psnr_body": 25.882972717285156,
+      "mae_body_hu": 113.60856628417969,
+      "n_vox": 1354319
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABE124",
+      "psnr_body": 27.016036987304688,
+      "mae_body_hu": 95.14262390136719,
+      "n_vox": 1264366
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABE175",
+      "psnr_body": 21.39898109436035,
+      "mae_body_hu": 180.9130859375,
+      "n_vox": 970159
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABE177",
+      "psnr_body": 28.184120178222656,
+      "mae_body_hu": 90.48072052001953,
+      "n_vox": 820614
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABE180",
+      "psnr_body": 27.69099998474121,
+      "mae_body_hu": 87.4607162475586,
+      "n_vox": 973042
+    },
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABE189",
+      "psnr_body": 27.97357940673828,
+      "mae_body_hu": 91.73362731933594,
+      "n_vox": 1168885
+    }
+  ],
+  "models": [
+    "perc"
+  ],
+  "tta": "fliph",
+  "split_file": "splits\\seed42_2025_AB.json",
+  "subset": "test"
+}

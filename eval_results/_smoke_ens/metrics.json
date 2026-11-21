@@ -1,0 +1,29 @@
+{
+  "aggregate": {
+    "AB": {
+      "n": 1.0,
+      "psnr_body": 28.830699920654297,
+      "mae_body_hu": 83.81713104248047
+    },
+    "ALL": {
+      "n": 1.0,
+      "psnr_body": 28.830699920654297,
+      "mae_body_hu": 83.81713104248047
+    }
+  },
+  "rows": [
+    {
+      "anatomy": "AB",
+      "subj_id": "2ABA038",
+      "psnr_body": 28.830699920654297,
+      "mae_body_hu": 83.81713104248047,
+      "n_vox": 2348353
+    }
+  ],
+  "models": [
+    "comp"
+  ],
+  "tta": true,
+  "split_file": "splits\\seed42_2025_AB.json",
+  "subset": "test"
+}
