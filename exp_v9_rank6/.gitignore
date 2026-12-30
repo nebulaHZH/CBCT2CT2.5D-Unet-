@@ -1,0 +1,15 @@
+# Ignore heavy weights, caches, TotalSegmentator home/masks, and runtime logs inside exp_v9_rank6
+checkpoints/
+ts_home/
+ts_masks/
+ts_eval_cache/
+logs/
+submit_hr_v9/models/
+*.pt
+*.pth
+*.npy
+*.npz
+*.tar
+*.tar.gz
+__pycache__/
+*.pyc
