@@ -73,6 +73,24 @@
   - **Static 6-view prior** `[SE-Ax, SE-Cor, SE-Sag, SA-Ax, SA-Cor, SA-Sag]`: `global=[0.287, 0.096, 0.045, 0.195, 0.208, 0.168]` (**`SA-ConvNeXt` earns `57.1%`**, `HN 66.4%`, `TH 62.5%`!).
   - **Per-anatomy**: `AB: mDice 0.7579 (+0.0080) / HD95 6.332 (-0.221) / OAR_bnd 71.15 / OAR_mean 37.30 / WEPL 6.48` | `HN: mDice 0.8679 (+0.0066) / HD95 3.014 (-0.130) / OAR_bnd 93.35 / OAR_mean 28.38 / WEPL 4.22` | `TH: mDice 0.8114 (+0.0067) / HD95 5.353 (-0.585) / OAR_bnd 73.32 / OAR_mean 30.02 / WEPL 5.06`.
 
+### Phase 4 — One-Shot Blind Test Promotion Gate (`test n=78`, Zero Test Leakage!)
+| Model | Split | MAE (HU) | PSNR (dB) | MS-SSIM | Zgrad | Bone (bias) | Soft (bias) | OAR_bnd | OAR_mean | WEPL (mm) | TS mDice | TS HD95 (mm) |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`v8_blender_test`** (Rank 8/27) | `test (n=78)` | `59.702±13.77` | `30.441` | `0.9589` | `45.66` | `110.56 (-51.5)` | `40.81 (-9.7)` | `79.19` | `36.62` | `5.38` | `0.7894` | `6.017` |
+| **`exp94_anatgate_6view_test`** (Val-only 5-fold!) | `test (n=78)` | **`58.424±13.65`** | **`30.513`** | **`0.9596`** | **`45.16`** | **`110.36 (-50.6)`** | **`38.86 (-9.0)`** | **`77.14`** | **`33.82`** | **`5.23`** | **`0.7977`** | **`5.631`** |
+
+- **Paired two-sided Wilcoxon tests (`test n=78`, ALL PASSED — BIGGER gains than Val!)**:
+  - **MAE**: `59.7017 -> 58.4237` (**`-1.278 HU`**), **`72/78` wins, `p = 4.99e-12`**
+  - **PSNR**: `30.4413 -> 30.5126` (**`+0.071 dB`**), **`57/78` wins, `p = 2.48e-05`**
+  - **MS-SSIM**: `0.9589 -> 0.9596` (**`+0.0007`**), **`63/78` wins, `p = 6.75e-07`**
+  - **Zgrad**: `45.6552 -> 45.1580` (**`-0.497 HU`**), **`76/78` wins, `p = 3.93e-14`**
+  - **TS mDice**: `0.7894 -> 0.7977` (**`+0.0083`**), **`69/77` wins, `p = 2.95e-11`**
+  - **TS HD95**: `6.0168 -> 5.6309` (**`-0.386 mm`**), **`52/77` wins, `p = 8.51e-05`**
+- **OAR Proxies**: `OAR_bnd 79.19 -> 77.14 (-2.05 HU)` | **`OAR_mean 36.62 -> 33.82 (-2.80 HU, -7.6%)`** | `WEPL 5.38 -> 5.23 (-0.15 mm)` | `Soft 40.81 -> 38.86 (-1.95 HU)`.
+- **Per-anatomy TS & OAR**: `AB: 0.7349/8.779 -> 0.7421/8.145 (+0.0072 / -0.634 mm, OAR_mean -3.13)` | `HN: 0.8559/3.595 -> 0.8637/3.332 (+0.0078 / -0.263 mm, OAR_mean -2.58)` | **`TH: 0.7753/5.782 -> 0.7852/5.513 (+0.0099 / -0.269 mm, OAR_mean -2.70)`**!
+- **Per-view Blind Test MAE (`n=78`)**: `exp91_axial 60.730`, `exp92_sa_axial 60.891`, `exp91_coronal 61.572`, `exp94_sa_coronal 61.830`, `exp94_sa_sagittal 62.052`, `exp91_sagittal 62.424`.
+- **Gate Verdict**: **UNANIMOUS PASS** — launched final full-156-case `AnatGate-3DRefiner` (`task-7079`).
+
 - **`exp93_anatgate_4view_val` — UNANIMOUS SWEEP vs `v8_blender_val` (Rank 8/27!)**:
   - `MAE`: **`-0.794 HU`** (`59.820 -> 59.026`) | `PSNR`: **`+0.001 dB`** | `MS-SSIM`: **`+0.0002`** | `Zgrad`: **`-0.38 HU`**
   - `Bone`: **`-1.50 HU (+2.0 bias)`** | `Soft`: **`-1.39 HU (+0.7 bias)`** | `OAR_bnd`: **`-1.90 HU`** | **`OAR_mean`: `-2.72 HU (-7.9%)`** | `WEPL`: **`-0.01 mm`**

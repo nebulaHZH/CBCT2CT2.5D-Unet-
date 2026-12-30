@@ -22,9 +22,7 @@ if str(ROOT / "exp_v9_rank6") not in sys.path:
     sys.path.insert(0, str(ROOT / "exp_v9_rank6"))
 
 import numpy as np
-import SimpleITK as sitk
 from scipy import ndimage
-from totalsegmentator.python_api import totalsegmentator
 
 from organ_vocab import CLASSES_TO_USE
 
@@ -74,6 +72,9 @@ def get_spacing_xyz(native_dir: pathlib.Path, anat: str, subj: str) -> tuple[flo
 
 
 def main() -> None:
+    import SimpleITK as sitk
+    from totalsegmentator.python_api import totalsegmentator
+
     ap = argparse.ArgumentParser()
     ap.add_argument("--pred_dir", required=True, help="Directory containing <subj>.npy predicted HU volumes")
     ap.add_argument("--subjects_json", required=True, help="JSON list of subject IDs to score")
