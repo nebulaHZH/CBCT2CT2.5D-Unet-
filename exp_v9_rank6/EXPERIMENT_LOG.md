@@ -91,6 +91,11 @@
 - **Per-view Blind Test MAE (`n=78`)**: `exp91_axial 60.730`, `exp92_sa_axial 60.891`, `exp91_coronal 61.572`, `exp94_sa_coronal 61.830`, `exp94_sa_sagittal 62.052`, `exp91_sagittal 62.424`.
 - **Gate Verdict**: **UNANIMOUS PASS** — launched final full-156-case `AnatGate-3DRefiner` (`task-7079`).
 
+### Phase 4.2 — Final Deployment 5-Fold `AnatGate-3DRefiner` (`full156 = val + test`, `n=156`)
+- **`exp94_anatgate_6view_full156` OOF (`n=156`)**: **`MAE = 58.562 ± 12.17 HU`** (vs `v8` `blender_full156` `59.68 ± 12.48 HU`, **`-1.12 HU`**!) | `PSNR = 30.462 dB` | `MS-SSIM = 0.9610` | `Zgrad = 45.65 HU` | `Bone = 111.09 HU`.
+- **156-case optimal 6-view prior** `[SE-Ax, SE-Cor, SE-Sag, SA-Ax, SA-Cor, SA-Sag]`: `global=[0.244, 0.113, 0.039, 0.241, 0.172, 0.190]` (**`SA-ConvNeXt` earns `60.3%`**; `AB: [0.261, 0.151, 0.045, 0.200, 0.197, 0.147]`, `HN: [0.221, 0.165, 0.019, 0.215, 0.178, 0.202]`, `TH: [0.278, 0.056, 0.037, 0.246, 0.179, 0.203]`).
+- **Best fold OOF MAEs**: `Fold 0: 57.219`, `Fold 1: 56.400`, `Fold 2: 59.076`, `Fold 3: 59.163`, `Fold 4: 61.305`.
+
 - **`exp93_anatgate_4view_val` — UNANIMOUS SWEEP vs `v8_blender_val` (Rank 8/27!)**:
   - `MAE`: **`-0.794 HU`** (`59.820 -> 59.026`) | `PSNR`: **`+0.001 dB`** | `MS-SSIM`: **`+0.0002`** | `Zgrad`: **`-0.38 HU`**
   - `Bone`: **`-1.50 HU (+2.0 bias)`** | `Soft`: **`-1.39 HU (+0.7 bias)`** | `OAR_bnd`: **`-1.90 HU`** | **`OAR_mean`: `-2.72 HU (-7.9%)`** | `WEPL`: **`-0.01 mm`**
