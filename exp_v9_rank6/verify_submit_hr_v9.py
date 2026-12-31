@@ -84,11 +84,13 @@ def main() -> None:
     mae_gt = float(np.abs(arr_s2[mk_np > 0.5] - gt_hu[mk_np > 0.5]).mean())
     print(f"[PASS 1] {subj} ({anat}) s2 latency={dt_s2:.1f}s peak_vram={peak_gb:.2f}GB MAE_vs_GT={mae_gt:.3f}HU", flush=True)
 
-    # 2. T4 float16 AMP simulation
-    pred_f16 = _make_pred(slice_stride=2, amp_dtype=torch.float16)
+    # 2. T4 float16 AMP simulation (reuse loaded predictor to mirror single-instance container)
+    old_amp = pred_s2.amp_dtype
+    pred_s2.amp_dtype = torch.float16
     t0 = time.perf_counter()
-    out_f16 = pred_f16.run(im, mk, anat)
+    out_f16 = pred_s2.run(im, mk, anat)
     dt_f16 = time.perf_counter() - t0
+    pred_s2.amp_dtype = old_amp
     arr_f16 = _assert_valid_img(out_f16, im, "t4_fp16")
     diff_f16 = float(np.abs(arr_f16[mk_np > 0.5] - arr_s2[mk_np > 0.5]).mean())
     print(f"[PASS 2] T4 fp16 AMP latency={dt_f16:.1f}s mean_diff_vs_bf16={diff_f16:.3f}HU", flush=True)

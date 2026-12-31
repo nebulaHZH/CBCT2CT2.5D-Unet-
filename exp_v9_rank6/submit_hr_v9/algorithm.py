@@ -810,9 +810,9 @@ class Hetero6ViewSctPredictor:
     ) -> None:
         self.dev = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
         if self.dev.type == "cuda":
-            self.amp_dtype = force_amp_dtype if force_amp_dtype is not None else (
-                torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
-            )
+            # Prefer float16 (10-bit mantissa: ~0.24 HU vs fp32) over bfloat16 (7-bit: ~3.25 HU vs fp32);
+            # _safe_2d_forward and _run_refiners automatically fall back to fp32 on any non-finite batch.
+            self.amp_dtype = force_amp_dtype if force_amp_dtype is not None else torch.float16
         else:
             self.amp_dtype = torch.float32
         self.slice_stride = max(1, int(slice_stride))
@@ -855,6 +855,7 @@ class Hetero6ViewSctPredictor:
             return fn(model)
         finally:
             if self.keep_on_cpu and self.dev.type == "cuda":
+                torch.cuda.synchronize(self.dev)
                 model.to("cpu")
                 torch.cuda.empty_cache()
 

@@ -112,3 +112,26 @@
 - **`exp91_axial_val` per-anatomy**: `AB: mDice 0.7526 / HD95 6.724 / OAR_bnd 73.65 / OAR_mean 35.75` | `HN: mDice 0.8628 / HD95 3.151 / OAR_bnd 95.38 / OAR_mean 28.90` | `TH: mDice 0.8036 / HD95 5.707 / OAR_bnd 76.10 / OAR_mean 31.78` — **ALL 3 anatomies improved simultaneously on mDice, HD95, OAR_bnd, and OAR_mean!**
 - **Curve**: `2k: 61.066` → `4k: 60.939` → `6k: 60.859` → `8k: 60.827 *BEST*` (`freeze_enc_bn=1` froze 55 BN layers; zero drift!).
 - **Decision**: **WIN** — launched `run_exp91_ortho.ps1` (Coronal + Sagittal frozen-BN Anat-FT, 6k steps each).
+
+### Phase 4.3 — Docker Packaging, `float16` Precision Win, 8/8 Torture & Grand Challenge E2E Verification
+- **Precision Discovery (`task-7167`)**: `torch.float16` AMP (10-bit mantissa) is **13× more accurate** vs exact `fp32` than `torch.bfloat16` (7-bit mantissa) AND ~10% faster across all 3 architectures:
+  - `se_axial.pt`: `fp16_vs_fp32 = 0.246 HU (max 10.7)` vs `bf16_vs_fp32 = 3.247 HU (max 114.0)`
+  - `sa_axial.pt`: `fp16_vs_fp32 = 0.238 HU (max 8.1)` vs `bf16_vs_fp32 = 3.215 HU (max 134.2)`
+  - `refiner_fold0`: `fp16_vs_fp32 = 0.080 HU` vs `bf16_vs_fp32 = 0.516 HU`
+  - Switched default CUDA AMP in `exp_v9_rank6/submit_hr_v9/algorithm.py` to `torch.float16` (retaining automatic `fp32` fallback on any non-finite batch).
+- **Docker Image**: `synthrad2025-v9-hetero6:latest` (`ID 1d7907f66225`, `11.5 GB` disk usage / `4.21 GB` content size, lossless `fp32` weights `1.15 GB`, zero teacher dependencies).
+- **Linux Docker 8/8 Torture Suite (`run_docker_verify_and_export.ps1`, `task-7180`) — ALL 8/8 PASSED**:
+  1. Default `fp16` AMP (`2ABA041.mha`): `latency = 74.4 s`, `peak_vram = 6.50 GB`, `range = [-1024.0, 3067.2]`
+  2. Strict `fp16` vs `fp32` parity (`2ABA041.mha`): **`mean_diff = 0.075 HU`** (`latency_fp32 = 74.7 s`)
+  3. Non-standard spacing `(0.8, 0.8, 2.0)`: PASS (`23.2 s`)
+  4. Tall-Z tiling (`D=160`): PASS (`45.5 s`)
+  5. Poisoned NaN/Inf input sanitization: PASS (`32.6 s`)
+  6. Mismatched mask auto-alignment: PASS (`32.9 s`)
+  7. Empty mask → exact `HU_MIN`: PASS
+  8. Unknown/dict region fallback: PASS (`33.3 s`)
+- **Grand Challenge E2E (`python -m process`, `--network none`)**:
+  - `[DOCKER E2E PASS] 2ABA041.mha shape=(78, 311, 309) range=[-1024.0, 3067.2] MAE_vs_GT=44.432 HU` (`case = 66.2 s`, `wall = 86.3 s`).
+- **Exported Tarball**: `exp_v9_rank6/synthrad2025_v9_hetero6.tar.gz`
+  - Size: **`4.200 GB`**
+  - SHA256: **`128A0C889E2BEB64982E885506AB0F0F5EB8F3F01CB1A7E93E19F8A5AB1F99D1`**
+  - Staged for Grand Challenge upload.
