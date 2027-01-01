@@ -14,6 +14,7 @@ residual gates), while breaking the two walls of standard 5-slice 2.5D:
 """
 from __future__ import annotations
 
+import math
 import pathlib
 import sys
 from typing import Dict, List, Optional, Tuple
@@ -275,6 +276,13 @@ def make_cond_vec(spacing: Tuple[float, float, float] = (1.0, 1.0, 3.0), anatomy
     ], dtype=np.float32)
 
 
+def _tight_mult32_hw(h: int, w: int, max_xy: int = 512, min_xy: int = 256) -> Tuple[int, int]:
+    """Tightest multiple-of-32 canvas fitting (h, w) up to max_xy — eliminates zero-pad GroupNorm drift!"""
+    hp = min(int(max_xy), max(int(min_xy), int(math.ceil(h / 32.0)) * 32))
+    wp = min(int(max_xy), max(int(min_xy), int(math.ceil(w / 32.0)) * 32))
+    return hp, wp
+
+
 def _pad_to_min_hw(arr: np.ndarray, min_h: int, min_w: int, pad_val: float) -> Tuple[np.ndarray, int, int]:
     _, H, W = arr.shape
     ph, pw = max(0, min_h - H), max(0, min_w - W)
@@ -315,14 +323,15 @@ def _infer_full_slab_on_canvas(
     z_list: List[int],
     y0: int,
     x0: int,
-    P: int,
+    Ph: int,
+    Pw: int,
     device: torch.device,
     amp_dtype: torch.dtype,
-    chunk: int = 16,
+    chunk: int = 4,
     use_tta: bool = True,
 ) -> np.ndarray:
     """Runs streaming full-volume encode -> whole-patient Z-mix -> chunked decode.
-    Returns (len(z_list), 3, P, P) float32 in [0, 1].
+    Returns (len(z_list), 3, Ph, Pw) float32 in [0, 1].
     """
     D = len(z_list)
     D_tot = cb_w2.shape[0]
@@ -338,9 +347,9 @@ def _infer_full_slab_on_canvas(
             bx, bm = [], []
             for zc in z_list[s0:s1]:
                 z_idxs = [max(0, min(D_tot - 1, zz)) for zz in range(zc - 2, zc + 3)]
-                sw1 = cb_w1[z_idxs, y0:y0+P, x0:x0+P]
-                sw2 = cb_w2[z_idxs, y0:y0+P, x0:x0+P]
-                smk = mk_c[z_idxs, y0:y0+P, x0:x0+P]
+                sw1 = cb_w1[z_idxs, y0:y0+Ph, x0:x0+Pw]
+                sw2 = cb_w2[z_idxs, y0:y0+Ph, x0:x0+Pw]
+                smk = mk_c[z_idxs, y0:y0+Ph, x0:x0+Pw]
                 tx = torch.from_numpy(np.concatenate([sw1, sw2], axis=0))
                 tm = torch.from_numpy(np.concatenate([smk, smk], axis=0))
                 if flip:
@@ -387,7 +396,7 @@ def _infer_full_slab_on_canvas(
             ] + [nds_all[i][s0:s1] for i in range(2, net.N)]
             c_xf = xf_all[s0:s1].to(device)
             with torch.amp.autocast("cuda", dtype=amp_dtype, enabled=en_amp):
-                p = torch.clamp(net._run_2d_decode(c_nds, c_xf, (P, P), return_aux=False).float(), 0.0, 1.0)
+                p = torch.clamp(net._run_2d_decode(c_nds, c_xf, (Ph, Pw), return_aux=False).float(), 0.0, 1.0)
             if flip:
                 p = p.flip(-1)
             outs.append(p.cpu().numpy())
@@ -417,6 +426,7 @@ def predict_fullz_volume(
     amp_dtype: torch.dtype = torch.float16,
     chunk: int = 4,
     use_tta: bool = True,
+    tight_full_fov: bool = True,
 ) -> np.ndarray:
     """Returns predicted HU volume float32 clipped to [-1024, 3071]."""
     net.eval()
@@ -427,23 +437,28 @@ def predict_fullz_volume(
     z_lo, z_hi = max(0, az[0] - 1), min(D - 1, az[-1] + 1)
     z_list = list(range(z_lo, z_hi + 1))
 
-    # Full-FOV single pass when volume fits inside patch_xy (773/774 cases for patch_xy=512!)
+    # Tight mult-32 full-FOV single pass when volume fits inside patch_xy (773/774 cases!)
     P = int(patch_xy)
-    cb_pad, pt, pl = _pad_to_min_hw(cb_hu, P, P, HU_MIN)
-    mk_pad, _, _ = _pad_to_min_hw(mk_np, P, P, 0.0)
+    if tight_full_fov and H <= P and W <= P:
+        Ph, Pw = _tight_mult32_hw(H, W, max_xy=P, min_xy=256)
+    else:
+        Ph, Pw = P, P
+    cb_pad, pt, pl = _pad_to_min_hw(cb_hu, Ph, Pw, HU_MIN)
+    mk_pad, _, _ = _pad_to_min_hw(mk_np, Ph, Pw, 0.0)
     _, Hp, Wp = cb_pad.shape
     cb_w2 = np.clip((cb_pad - HU_MIN) / HU_RANGE, 0.0, 1.0).astype(np.float32) * mk_pad
     cb_w1 = np.clip(cb_w2 * (HU_RANGE / WIN1_RANGE), 0.0, 1.0).astype(np.float32) * mk_pad
     vs_t = torch.from_numpy(_compute_stats9(cb_hu, mk_np)).float().to(device).unsqueeze(0)
     cond_t = torch.from_numpy(make_cond_vec(spacing, anatomy)).float().to(device).unsqueeze(0)
 
-    ys, xs = _tile_starts(Hp, P, stride_xy), _tile_starts(Wp, P, stride_xy)
+    ys, xs = _tile_starts(Hp, Ph, stride_xy), _tile_starts(Wp, Pw, stride_xy)
     single_tile = (len(ys) == 1 and len(xs) == 1)
     if single_tile:
-        blend_w = np.ones((P, P), dtype=np.float32)
+        blend_w = np.ones((Ph, Pw), dtype=np.float32)
     else:
-        c1 = np.clip(np.hanning(P + 2)[1:-1], 0.05, 1.0).astype(np.float32)
-        blend_w = np.outer(c1, c1).astype(np.float32)
+        ch = np.clip(np.hanning(Ph + 2)[1:-1], 0.05, 1.0).astype(np.float32)
+        cw = np.clip(np.hanning(Pw + 2)[1:-1], 0.05, 1.0).astype(np.float32)
+        blend_w = np.outer(ch, cw).astype(np.float32)
 
     pred_acc = np.zeros((D, Hp, Wp), dtype=np.float32)
     wt_acc = np.zeros((D, Hp, Wp), dtype=np.float32)
@@ -451,10 +466,10 @@ def predict_fullz_volume(
 
     for y0 in ys:
         for x0 in xs:
-            if not np.any(mk_pad[z_lo:z_hi+1, y0:y0+P, x0:x0+P] > 0.5):
+            if not np.any(mk_pad[z_lo:z_hi+1, y0:y0+Ph, x0:x0+Pw] > 0.5):
                 continue
             p_slab = _infer_full_slab_on_canvas(
-                net, cb_w1, cb_w2, mk_pad, vs_t, cond_t, z_list, y0, x0, P, device,
+                net, cb_w1, cb_w2, mk_pad, vs_t, cond_t, z_list, y0, x0, Ph, Pw, device,
                 amp_dtype=amp_dtype, chunk=chunk, use_tta=use_tta,
             )
             for idx, zc in enumerate(z_list):
@@ -462,8 +477,8 @@ def predict_fullz_volume(
                     zt = zc + dz
                     if 0 <= zt < D:
                         zw = z_wts[ki] * blend_w
-                        pred_acc[zt, y0:y0+P, x0:x0+P] += p_slab[idx, ki] * zw
-                        wt_acc[zt, y0:y0+P, x0:x0+P] += zw
+                        pred_acc[zt, y0:y0+Ph, x0:x0+Pw] += p_slab[idx, ki] * zw
+                        wt_acc[zt, y0:y0+Ph, x0:x0+Pw] += zw
 
     pred01 = (pred_acc / np.maximum(wt_acc, 1e-6))[:, pt:pt+H, pl:pl+W]
     pred_hu = np.where(mk_np > 0.5, pred01 * HU_RANGE + HU_MIN, HU_MIN)

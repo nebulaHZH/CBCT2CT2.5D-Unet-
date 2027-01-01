@@ -27,8 +27,8 @@ $baseArgs = @(
     "--teacher25d_ckpt", "exp_v9_rank6/checkpoints/teacher_25d/best.pt",
     "--patch_xy", "512", "--slab_d", "4", "--grad_accum", "$GradAccum",
     "--num_steps", "$NumSteps", "--eval_every", "$EvalEvery", "--warmup_steps", "200",
-    "--lr", "1.0e-4", "--encoder_lr", "1.2e-5", "--ema_decay", "0.996",
-    "--mse_w", "1.5", "--num_workers", "0", "--resume", "1", "--disable_cudnn", "0"
+    "--lr", "3.0e-5", "--encoder_lr", "1.0e-5", "--new_lr", "4.0e-4", "--freeze_bn", "1", "--tight_full_fov", "1", "--ema_decay", "0.996",
+    "--mse_w", "0.5", "--num_workers", "0", "--resume", "1", "--disable_cudnn", "0"
 )
 if ($ExtraArgs) {
     $baseArgs += ($ExtraArgs -split '\s+')

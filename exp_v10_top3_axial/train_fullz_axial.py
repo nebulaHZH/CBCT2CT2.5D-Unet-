@@ -52,6 +52,7 @@ from fullz_saconvnext import (
     HU_RANGE,
     WIN1_RANGE,
     _pad_to_min_hw,
+    _tight_mult32_hw,
     make_cond_vec,
     predict_fullz_volume,
 )
@@ -135,35 +136,45 @@ def make_5fold_all774(split_path: pathlib.Path, seed: int = 42) -> List[List[str
     return [sorted(f) for f in folds]
 
 
+def freeze_all_bn(net: nn.Module) -> int:
+    """Strictly freeze ALL BatchNorm2d layers (prevents single-patient slab running-stat drift)."""
+    n = 0
+    for mod in net.modules():
+        if isinstance(mod, nn.BatchNorm2d):
+            mod.eval()
+            for p in mod.parameters():
+                p.requires_grad_(False)
+            n += 1
+    return n
+
+
 def apply_3d_scatter_bias_aug(cb_full: torch.Tensor, mk: torch.Tensor) -> Tuple[torch.Tensor, float, float]:
-    """Physics-grounded smooth 3D low-frequency scatter/cupping bias field.
+    """Physics-grounded gentle smooth 3D low-frequency scatter/cupping bias field.
     cb_full, mk: (S, H, W) float in [0, 1].
-    Calibrated to real dataset p05/p95 = [-175, +164] HU (additive +-0.045 * 4095 = +-184 HU).
     """
     S, H, W = cb_full.shape
-    # Multiplicative cupping/shading (+-8%)
     ys = torch.linspace(-1.0, 1.0, H, dtype=torch.float32).view(1, H, 1)
     xs = torch.linspace(-1.0, 1.0, W, dtype=torch.float32).view(1, 1, W)
     zs = torch.linspace(-1.0, 1.0, S, dtype=torch.float32).view(S, 1, 1)
     r2 = xs * xs + ys * ys
 
-    g_mul = random.uniform(0.90, 1.10)
-    a_x = random.uniform(-0.045, 0.045)
-    a_y = random.uniform(-0.045, 0.045)
-    a_z = random.uniform(-0.025, 0.025)
-    a_cup = random.uniform(-0.075, 0.075)
+    g_mul = random.uniform(0.95, 1.05)
+    a_x = random.uniform(-0.025, 0.025)
+    a_y = random.uniform(-0.025, 0.025)
+    a_z = random.uniform(-0.015, 0.015)
+    a_cup = random.uniform(-0.040, 0.040)
     field_mul = g_mul + a_x * xs + a_y * ys + a_z * zs + a_cup * r2
 
-    # Additive scatter haze (+-0.045 ~ +-184 HU)
-    g_add = random.uniform(-0.045, 0.045)
-    b_x = random.uniform(-0.020, 0.020)
-    b_y = random.uniform(-0.020, 0.020)
-    b_cup = random.uniform(-0.030, 0.030)
+    # Gentle additive scatter haze (+-0.025 ~ +-102 HU)
+    g_add = random.uniform(-0.025, 0.025)
+    b_x = random.uniform(-0.015, 0.015)
+    b_y = random.uniform(-0.015, 0.015)
+    b_cup = random.uniform(-0.015, 0.015)
     field_add = g_add + b_x * xs + b_y * ys + b_cup * r2
 
     out = cb_full * field_mul + field_add
-    if random.random() < 0.35:
-        sigma = random.uniform(0.002, 0.008)
+    if random.random() < 0.25:
+        sigma = random.uniform(0.001, 0.005)
         out = out + torch.randn_like(out) * sigma
     return torch.clamp(out, 0.0, 1.0) * mk, g_add, g_mul
 
@@ -180,6 +191,7 @@ class NativeFullZSlabDataset(Dataset):
         patch_xy: int = 512,
         augment: bool = True,
         use_scatter_aug: bool = True,
+        tight_full_fov: bool = True,
     ):
         self.native_dir = native_dir
         self.ts_dir = ts_dir
@@ -187,6 +199,7 @@ class NativeFullZSlabDataset(Dataset):
         self.patch_xy = int(patch_xy)
         self.augment = bool(augment)
         self.use_scatter_aug = bool(use_scatter_aug)
+        self.tight_full_fov = bool(tight_full_fov)
         self.meta = {}
         self.items = []
         for s in sorted(subjects):
@@ -248,26 +261,26 @@ class NativeFullZSlabDataset(Dataset):
         else:
             w_seg = np.zeros((sd, H, W), dtype=np.uint8)
 
-        w_cb, _, _ = _pad_to_min_hw(w_cb, P, P, HU_MIN)
-        w_ct, _, _ = _pad_to_min_hw(w_ct, P, P, HU_MIN)
-        w_mk, _, _ = _pad_to_min_hw(w_mk, P, P, 0.0)
-        w_lmk, _, _ = _pad_to_min_hw(w_lmk, P, P, 0.0)
-        w_seg_f, _, _ = _pad_to_min_hw(w_seg.astype(np.float32), P, P, 0.0)
+        if self.tight_full_fov:
+            Ph, Pw = _tight_mult32_hw(H, W, max_xy=P, min_xy=256)
+        else:
+            Ph, Pw = P, P
+        w_cb, _, _ = _pad_to_min_hw(w_cb, Ph, Pw, HU_MIN)
+        w_ct, _, _ = _pad_to_min_hw(w_ct, Ph, Pw, HU_MIN)
+        w_mk, _, _ = _pad_to_min_hw(w_mk, Ph, Pw, 0.0)
+        w_lmk, _, _ = _pad_to_min_hw(w_lmk, Ph, Pw, 0.0)
+        w_seg_f, _, _ = _pad_to_min_hw(w_seg.astype(np.float32), Ph, Pw, 0.0)
         w_seg = w_seg_f.astype(np.uint8)
         _, Hp, Wp = w_cb.shape
 
-        if Hp == P and Wp == P:
-            y0 = x0 = 0
-        else:
-            # Center on body bbox when cropping H/W > 512 (rare: 1/774 cases)
-            y0 = random.randint(0, Hp - P)
-            x0 = random.randint(0, Wp - P)
+        y0 = 0 if Hp == Ph else random.randint(0, Hp - Ph)
+        x0 = 0 if Wp == Pw else random.randint(0, Wp - Pw)
 
-        cb_crop = torch.from_numpy(w_cb[:, y0:y0+P, x0:x0+P].copy())
-        ct_crop = torch.from_numpy(w_ct[:, y0:y0+P, x0:x0+P].copy())
-        mk_crop = torch.from_numpy(w_mk[:, y0:y0+P, x0:x0+P].copy())
-        lmk_crop = torch.from_numpy(w_lmk[:, y0:y0+P, x0:x0+P].copy())
-        seg_crop = torch.from_numpy(w_seg[:, y0:y0+P, x0:x0+P].astype(np.int64))
+        cb_crop = torch.from_numpy(w_cb[:, y0:y0+Ph, x0:x0+Pw].copy())
+        ct_crop = torch.from_numpy(w_ct[:, y0:y0+Ph, x0:x0+Pw].copy())
+        mk_crop = torch.from_numpy(w_mk[:, y0:y0+Ph, x0:x0+Pw].copy())
+        lmk_crop = torch.from_numpy(w_lmk[:, y0:y0+Ph, x0:x0+Pw].copy())
+        seg_crop = torch.from_numpy(w_seg[:, y0:y0+Ph, x0:x0+Pw].astype(np.int64))
 
         cb_full = torch.clamp((cb_crop - HU_MIN) / HU_RANGE, 0.0, 1.0) * mk_crop
         ct01 = torch.clamp((ct_crop - HU_MIN) / HU_RANGE, 0.0, 1.0) * mk_crop
@@ -276,7 +289,7 @@ class NativeFullZSlabDataset(Dataset):
         if self.augment:
             if random.random() < 0.5:
                 cb_full = cb_full.flip(-1); ct01 = ct01.flip(-1); mk_crop = mk_crop.flip(-1); lmk_crop = lmk_crop.flip(-1); seg_crop = seg_crop.flip(-1)
-            if random.random() < 0.30:
+            if Ph == Pw and random.random() < 0.30:
                 k_rot = random.randrange(1, 4)
                 cb_full = torch.rot90(cb_full, k_rot, (-2, -1))
                 ct01 = torch.rot90(ct01, k_rot, (-2, -1))
@@ -286,10 +299,10 @@ class NativeFullZSlabDataset(Dataset):
             if random.random() < 0.5:
                 angle = random.uniform(-0.15, 0.15)
                 sx, sy = random.uniform(0.92, 1.08), random.uniform(0.92, 1.08)
-                tx, ty = random.uniform(-12.0, 12.0) / (P / 2.0), random.uniform(-12.0, 12.0) / (P / 2.0)
+                tx, ty = random.uniform(-12.0, 12.0) / (Pw / 2.0), random.uniform(-12.0, 12.0) / (Ph / 2.0)
                 ca, sa = math.cos(angle), math.sin(angle)
                 theta = torch.tensor([[ca / sx, -sa / sy, tx], [sa / sx, ca / sy, ty]], dtype=torch.float32).unsqueeze(0)
-                grid = F.affine_grid(theta, (1, 1, P, P), align_corners=False)
+                grid = F.affine_grid(theta, (1, 1, Ph, Pw), align_corners=False)
                 cb_full = F.grid_sample(cb_full.unsqueeze(0), grid, mode="bilinear", padding_mode="zeros", align_corners=False).squeeze(0)
                 ct01 = F.grid_sample(ct01.unsqueeze(0), grid, mode="bilinear", padding_mode="zeros", align_corners=False).squeeze(0)
                 mk_crop = (F.grid_sample(mk_crop.unsqueeze(0), grid, mode="nearest", padding_mode="zeros", align_corners=False).squeeze(0) > 0.5).float()
@@ -300,14 +313,14 @@ class NativeFullZSlabDataset(Dataset):
             # Slight Z-flip (anatomically safe for cupping/Z-context generalization)
             if random.random() < 0.25:
                 cb_full = cb_full.flip(0); ct01 = ct01.flip(0); mk_crop = mk_crop.flip(0); lmk_crop = lmk_crop.flip(0); seg_crop = seg_crop.flip(0)
-            if self.use_scatter_aug and random.random() < 0.70:
+            if self.use_scatter_aug and random.random() < 0.45:
                 cb_full, shift_d, scale_f = apply_3d_scatter_bias_aug(cb_full, mk_crop)
             else:
-                if random.random() < 0.6:
-                    shift_d = random.uniform(-0.06, 0.06)
-                    cb_full = cb_full + shift_d
                 if random.random() < 0.5:
-                    scale_f = random.uniform(0.90, 1.10)
+                    shift_d = random.uniform(-0.04, 0.04)
+                    cb_full = cb_full + shift_d
+                if random.random() < 0.4:
+                    scale_f = random.uniform(0.94, 1.06)
                     cb_full = cb_full * scale_f
                 cb_full = torch.clamp(cb_full, 0.0, 1.0) * mk_crop
 
@@ -353,6 +366,7 @@ def eval_fullz_split(
     compute_msssim: bool = False,
     save_preds_dir: pathlib.Path | None = None,
     ts_masks_dir: pathlib.Path | None = None,
+    tight_full_fov: bool = True,
 ) -> dict[str, Any]:
     """Fast self-contained native scorer (zero monai dep) matching eval_native_protocol math."""
     net.eval()
@@ -370,6 +384,7 @@ def eval_fullz_split(
         pr_hu = predict_fullz_volume(
             net, cb_hu, mk_np, device, patch_xy=patch_xy, stride_xy=256,
             spacing=sp, anatomy=anat, amp_dtype=torch.float16, chunk=4, use_tta=True,
+            tight_full_fov=tight_full_fov,
         )
         dt = time.perf_counter() - t0
         if save_preds_dir:
@@ -422,8 +437,11 @@ def main() -> None:
     ap.add_argument("--num_steps", type=int, default=6000)
     ap.add_argument("--eval_every", type=int, default=1500)
     ap.add_argument("--warmup_steps", type=int, default=300)
-    ap.add_argument("--lr", type=float, default=1.2e-4)
-    ap.add_argument("--encoder_lr", type=float, default=1.5e-5)
+    ap.add_argument("--lr", type=float, default=3.0e-5)
+    ap.add_argument("--encoder_lr", type=float, default=1.0e-5)
+    ap.add_argument("--new_lr", type=float, default=4.0e-4)
+    ap.add_argument("--freeze_bn", type=int, default=1)
+    ap.add_argument("--tight_full_fov", type=int, default=1)
     ap.add_argument("--ema_decay", type=float, default=0.996)
     ap.add_argument("--use_fullz", type=int, default=1)
     ap.add_argument("--use_cond", type=int, default=1)
@@ -431,7 +449,7 @@ def main() -> None:
     ap.add_argument("--use_hard_oar", type=int, default=0)
     ap.add_argument("--use_zgrad3d", type=int, default=1)
     ap.add_argument("--use_scatter_aug", type=int, default=1)
-    ap.add_argument("--mse_w", type=float, default=1.5)
+    ap.add_argument("--mse_w", type=float, default=0.5)
     ap.add_argument("--anat_feat_w", type=float, default=0.015)
     ap.add_argument("--anat_logit_w", type=float, default=0.0035)
     ap.add_argument("--oar_bnd_w", type=float, default=0.18)
@@ -478,6 +496,7 @@ def main() -> None:
         "use_fullz": bool(a.use_fullz),
         "use_cond": bool(a.use_cond),
         "patch_xy": a.patch_xy,
+        "tight_full_fov": bool(a.tight_full_fov),
     }
     use_pretrained = not (a.init_ckpt and (ROOT / a.init_ckpt).is_file())
     net = FullZ_SAConvNeXtUNetPP(
@@ -500,11 +519,21 @@ def main() -> None:
         print(f"[{a.exp_name}] Loaded frozen AnatPerceptNet25D (val_dice={tck.get('val_dice', 0):.4f})", flush=True)
     vgg = VGGPerceptual(win=(-1024.0, 2000.0)).to(dev)
 
+    if a.freeze_bn:
+        n_bn = freeze_all_bn(net)
+        print(f"[{a.exp_name}] Strictly FROZE {n_bn} BatchNorm2d layers (zero single-patient slab drift!)", flush=True)
+
     enc_ids = {id(p) for p in net.encoder.parameters()}
+    new_ids = {id(p) for p in net.z_mix.parameters()} | {id(p) for p in net.cond_films.parameters()}
     enc_params = [p for p in net.parameters() if id(p) in enc_ids and p.requires_grad]
-    dec_params = [p for p in net.parameters() if id(p) not in enc_ids and p.requires_grad]
-    all_trainable = enc_params + dec_params
-    opt = torch.optim.AdamW([{"params": enc_params, "lr": a.encoder_lr}, {"params": dec_params, "lr": a.lr}], weight_decay=1e-4)
+    new_params = [p for p in net.parameters() if id(p) in new_ids and p.requires_grad]
+    dec_params = [p for p in net.parameters() if id(p) not in enc_ids and id(p) not in new_ids and p.requires_grad]
+    all_trainable = enc_params + dec_params + new_params
+    opt = torch.optim.AdamW([
+        {"params": enc_params, "lr": a.encoder_lr},
+        {"params": dec_params, "lr": a.lr},
+        {"params": new_params, "lr": a.new_lr},
+    ], weight_decay=1e-4)
 
     num_steps = 4 if a.smoke else a.num_steps
     def _lr_mult(s: int) -> float:
@@ -518,6 +547,7 @@ def main() -> None:
     ds = NativeFullZSlabDataset(
         native_dir, ts_dir, train_subjs, slab_d=a.slab_d, patch_xy=a.patch_xy,
         augment=True, use_scatter_aug=bool(a.use_scatter_aug),
+        tight_full_fov=bool(a.tight_full_fov),
     )
     dl = DataLoader(
         ds, batch_size=1, shuffle=True, num_workers=a.num_workers,
@@ -541,6 +571,8 @@ def main() -> None:
     t_log = time.time()
     loss_acc = 0.0
     net.train()
+    if a.freeze_bn:
+        freeze_all_bn(net)
     opt.zero_grad(set_to_none=True)
 
     while step < num_steps:
@@ -635,8 +667,10 @@ def main() -> None:
             print(f"  [CKPT {step}] saved latest.pt", flush=True)
 
         if (step % a.eval_every == 0 or step == num_steps) and not a.smoke:
-            ev = eval_fullz_split(ema.ema, native_dir, val_subjs, dev, patch_xy=a.patch_xy, compute_msssim=False, ts_masks_dir=ts_dir)
+            ev = eval_fullz_split(ema.ema, native_dir, val_subjs, dev, patch_xy=a.patch_xy, compute_msssim=False, ts_masks_dir=ts_dir, tight_full_fov=bool(a.tight_full_fov))
             net.train()
+            if a.freeze_bn:
+                freeze_all_bn(net)
             v_mae = float(ev["overall"]["mae_hu"]["mean"])
             v_psnr = float(ev["overall"]["psnr_body"]["mean"])
             v_zg = float(ev["overall"]["z_grad_mae_hu"]["mean"])
@@ -665,11 +699,11 @@ def main() -> None:
     ck_b = torch.load(out_dir / "best_mae.pt", map_location=dev, weights_only=False)
     ema.ema.load_state_dict(ck_b["model_state_dict"])
     print(f"  [SAVE] Exporting final val_preds & val_eval.json (best_mae={best_mae:.3f})", flush=True)
-    v_ev = eval_fullz_split(ema.ema, native_dir, val_subjs, dev, patch_xy=a.patch_xy, compute_msssim=False, save_preds_dir=out_dir / "val_preds", ts_masks_dir=ts_dir)
+    v_ev = eval_fullz_split(ema.ema, native_dir, val_subjs, dev, patch_xy=a.patch_xy, compute_msssim=False, save_preds_dir=out_dir / "val_preds", ts_masks_dir=ts_dir, tight_full_fov=bool(a.tight_full_fov))
     (out_dir / "val_eval.json").write_text(json.dumps(v_ev, indent=2), encoding="utf-8")
     msg = f"[{a.exp_name} DONE] VAL MAE={v_ev['overall']['mae_hu']['mean']:.3f} PSNR={v_ev['overall']['psnr_body']['mean']:.3f} Zg={v_ev['overall']['z_grad_mae_hu']['mean']:.2f} dt={v_ev['overall']['infer_seconds']['mean']:.1f}s"
     if a.eval_test and test_subjs:
-        t_ev = eval_fullz_split(ema.ema, native_dir, test_subjs, dev, patch_xy=a.patch_xy, compute_msssim=False, save_preds_dir=out_dir / "test_preds", ts_masks_dir=ts_dir)
+        t_ev = eval_fullz_split(ema.ema, native_dir, test_subjs, dev, patch_xy=a.patch_xy, compute_msssim=False, save_preds_dir=out_dir / "test_preds", ts_masks_dir=ts_dir, tight_full_fov=bool(a.tight_full_fov))
         (out_dir / "test_eval.json").write_text(json.dumps(t_ev, indent=2), encoding="utf-8")
         msg += f" | TEST MAE={t_ev['overall']['mae_hu']['mean']:.3f}"
     print(msg, flush=True)
