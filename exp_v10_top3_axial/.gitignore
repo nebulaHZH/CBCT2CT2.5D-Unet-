@@ -1,0 +1,11 @@
+checkpoints/
+preds/
+_tmp/
+submit_v10_axial/models/
+*.pt
+*.pth
+*.npy
+*.npz
+*.tar.gz
+*.mha
+__pycache__/
