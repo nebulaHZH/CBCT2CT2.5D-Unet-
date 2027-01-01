@@ -28,7 +28,7 @@ $baseArgs = @(
     "--patch_xy", "512", "--slab_d", "4", "--grad_accum", "$GradAccum",
     "--num_steps", "$NumSteps", "--eval_every", "$EvalEvery", "--warmup_steps", "200",
     "--lr", "1.0e-4", "--encoder_lr", "1.2e-5", "--ema_decay", "0.996",
-    "--mse_w", "1.5", "--num_workers", "2", "--resume", "1", "--disable_cudnn", "0"
+    "--mse_w", "1.5", "--num_workers", "0", "--resume", "1", "--disable_cudnn", "0"
 )
 if ($ExtraArgs) {
     $baseArgs += ($ExtraArgs -split '\s+')
