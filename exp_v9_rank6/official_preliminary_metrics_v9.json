@@ -1,0 +1,100 @@
+{
+  "algorithm": "2.5D Compositional U Net for CBCT to CT synthesis",
+  "version": "v9-hetero6",
+  "description": "6-view SE-ResNeXt-50 (frozen-BN Anat-FT) + SA-ConvNeXt-2.5D (ScaleAnchorPyramid+FiLM) + 5-fold AnatGate-3DRefiner (full156)",
+  "phase": "Preliminary test Task2 - CBCT",
+  "phase_url": "https://synthrad2025.grand-challenge.org/evaluation/preliminary-test-task1-cbct/leaderboard/",
+  "image_uuid": "5d8c009c-38d2-4ce4-a21e-90b98e7d9b06",
+  "image_url": "https://grand-challenge.org/algorithms/25d-compositional-u-net-for-cbct-to-ct-synthesis/images/5d8c009c-38d2-4ce4-a21e-90b98e7d9b06/",
+  "image_sha256": "sha256:cbb1d535fc5b67480541c9e11f6a6e52b0006eeb4e1bfbb3f49013356669bf53",
+  "tarball_sha256": "128A0C889E2BEB64982E885506AB0F0F5EB8F3F01CB1A7E93E19F8A5AB1F99D1",
+  "tarball_size_gb": 4.2,
+  "submission_uuid": "5d8706db-7521-4a23-ba05-b5a9f70aef02",
+  "submission_url": "https://synthrad2025.grand-challenge.org/evaluation/preliminary-test-task1-cbct/submissions/5d8706db-7521-4a23-ba05-b5a9f70aef02/",
+  "evaluation_uuid": "e2bf79b3-6d6b-4cb8-8fc4-608acfe1ed31",
+  "evaluation_url": "https://synthrad2025.grand-challenge.org/evaluation/e2bf79b3-6d6b-4cb8-8fc4-608acfe1ed31/",
+  "method_id": "d5d11bdd-21cb-4ac6-9009-f50ab0eab4f1",
+  "status": "Succeeded",
+  "submitted_at": "2027-01-01T10:29:00+08:00",
+  "published_at": "2027-01-01T10:51:00+08:00",
+  "v9_preliminary": {
+    "rank": 7,
+    "total_entries": 28,
+    "mean_position": 7.2,
+    "mean_position_ex_hd95": 6.0,
+    "MAE": { "mean": 53.4242, "std": 17.5971, "position": 8 },
+    "PSNR": { "mean": 32.1383, "std": 2.9392, "position": 4 },
+    "MS_SSIM": { "mean": 0.9629, "std": 0.0230, "position": 6 },
+    "DICE": { "mean": 0.8320, "std": 0.0933, "position": 6 },
+    "HD95": { "mean": 5.7076, "std": 3.3600, "position": 12 }
+  },
+  "v8_preliminary_snapshot_20270101": {
+    "image_uuid": "56a05d4a-b5ce-454c-bc38-e9e49d59296e",
+    "created_date": "2026-12-20",
+    "rank": 8,
+    "total_entries": 28,
+    "mean_position": 8.4,
+    "MAE": { "mean": 55.4793, "std": 19.0105, "position": 8 },
+    "PSNR": { "mean": 31.8502, "std": 2.9878, "position": 5 },
+    "MS_SSIM": { "mean": 0.9602, "std": 0.0249, "position": 8 },
+    "DICE": { "mean": 0.8228, "std": 0.0986, "position": 9 },
+    "HD95": { "mean": 5.7640, "std": 3.1814, "position": 12 }
+  },
+  "deltas_v9_minus_v8": {
+    "rank_delta": 1,
+    "mean_position_delta": -1.2,
+    "MAE": -2.0551,
+    "PSNR": 0.2881,
+    "MS_SSIM": 0.0027,
+    "DICE": 0.0092,
+    "HD95": -0.0564
+  },
+  "rank6_vjaouen_latim": {
+    "user": "vjaouen (LaTIM)",
+    "algorithm": "NextRT CBCT 2.5D",
+    "created_date": "2026-12-27",
+    "rank": 6,
+    "mean_position": 6.4,
+    "mean_position_ex_hd95": 7.0,
+    "MAE": { "mean": 52.9572, "std": 12.6764, "position": 6 },
+    "PSNR": { "mean": 31.6225, "std": 2.6637, "position": 6 },
+    "MS_SSIM": { "mean": 0.9602, "std": 0.0203, "position": 8 },
+    "DICE": { "mean": 0.8262, "std": 0.0909, "position": 8 },
+    "HD95": { "mean": 4.8317, "std": 2.3474, "position": 4 }
+  },
+  "rank5_siyuanmei_mixct": {
+    "user": "siyuanmei (MixCT)",
+    "algorithm": "mycbct",
+    "created_date": "2025-08-13",
+    "rank": 5,
+    "mean_position": 5.8,
+    "mean_position_ex_hd95": 6.5,
+    "MAE": { "mean": 53.1171, "std": 12.1624, "position": 7 },
+    "PSNR": { "mean": 31.2875, "std": 2.8595, "position": 8 },
+    "MS_SSIM": { "mean": 0.9603, "std": 0.0235, "position": 7 },
+    "DICE": { "mean": 0.8330, "std": 0.0863, "position": 4 },
+    "HD95": { "mean": 4.6561, "std": 2.2669, "position": 3 }
+  },
+  "local_validation_summary": {
+    "val_n78_json": "exp_v9_rank6/eval_exp94_anatgate_6view_val.json",
+    "val_n78_v9_vs_v8": {
+      "MAE": "59.820 -> 58.630 (-1.190 HU, p=3.00e-11)",
+      "PSNR": "30.353 -> 30.410 (+0.057 dB, p=2.05e-04)",
+      "MS_SSIM": "0.9617 -> 0.9624 (+0.0007, p=2.95e-06)",
+      "TS_mDice": "0.8053 -> 0.8124 (+0.0071, p=3.97e-12)",
+      "TS_HD95": "5.194 -> 4.881 (-0.313 mm, p=2.34e-06)"
+    },
+    "blind_test_n78_json": "exp_v9_rank6/eval_exp94_anatgate_6view_test.json",
+    "blind_test_n78_v9_vs_v8": {
+      "MAE": "59.702 -> 58.424 (-1.278 HU, p=4.99e-12)",
+      "PSNR": "30.441 -> 30.513 (+0.071 dB, p=2.48e-05)",
+      "MS_SSIM": "0.9589 -> 0.9596 (+0.0007, p=6.75e-07)",
+      "TS_mDice": "0.7894 -> 0.7977 (+0.0083, p=2.95e-11)",
+      "TS_HD95": "6.017 -> 5.631 (-0.386 mm, p=8.51e-05)",
+      "OAR_mean": "36.62 -> 33.82 (-2.80 HU, -7.6%)",
+      "OAR_bnd": "79.19 -> 77.14 (-2.05 HU)",
+      "WEPL": "5.38 -> 5.23 (-0.15 mm)"
+    }
+  },
+  "post_challenge_slot_spent": false
+}

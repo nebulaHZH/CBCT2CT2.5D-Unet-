@@ -135,3 +135,15 @@
   - Size: **`4.200 GB`**
   - SHA256: **`128A0C889E2BEB64982E885506AB0F0F5EB8F3F01CB1A7E93E19F8A5AB1F99D1`**
   - Staged for Grand Challenge upload.
+
+### Phase 4.4 — Official `Preliminary test Task2 - CBCT` Verification (`n=9`)
+- **Algorithm Image**: `5d8c009c-38d2-4ce4-a21e-90b98e7d9b06` (`sha256:cbb1d535fc5b67480541c9e11f6a6e52b0006eeb4e1bfbb3f49013356669bf53`, `Active`)
+- **Submission / Evaluation**: `5d8706db-7521-4a23-ba05-b5a9f70aef02` / `e2bf79b3-6d6b-4cb8-8fc4-608acfe1ed31` (`Succeeded`, submitted `2027-01-01 10:29`, published `2027-01-01 10:51`, total **22 min** end-to-end!)
+- **Official Result (`exp_v9_rank6/official_preliminary_metrics_v9.json`)**: **Rank `7 / 28`, Mean Position `7.2`** (up from `v8` `8 / 28`, `8.4`, **`5/5` unanimous sweep vs `v8`!**)
+  - `MAE`: `55.4793 ± 19.0105 [8]` → **`53.4242 ± 17.5971 [8]`** (**`-2.055 HU`**!)
+  - `PSNR`: `31.8502 ± 2.9878 [5]` → **`32.1383 ± 2.9392 [4]`** (**`+0.288 dB`**, **#4 overall**!)
+  - `MS-SSIM`: `0.9602 ± 0.0249 [8]` → **`0.9629 ± 0.0230 [6]`** (**`+0.0027`**, beats Rank #5 & #6!)
+  - `DICE`: `0.8228 ± 0.0986 [9]` → **`0.8320 ± 0.0933 [6]`** (**`+0.0092`**, beats Rank #6 by `+0.0058`!)
+  - `HD95`: `5.7640 ± 3.1814 [12]` → **`5.7076 ± 3.3600 [12]`** (**`-0.056 mm`**, SOLE bottleneck vs Rank #6 `4.8317 [4]`!)
+- **Ex-HD95 Mean Position (top 4 metrics)**: **`v9 = 6.0`**, **BEATING Rank #5 `MixCT` (`6.5`) and Rank #6 `vjaouen (LaTIM)` (`7.0`)!**
+- **Post-challenge slot**: NOT spent (awaiting user decision to submit `v9-hetero6` or iterate `v10` targeting `HD95`).
