@@ -39,13 +39,13 @@ if str(ROOT / "exp_v10_top3_axial") not in sys.path:
     sys.path.insert(0, str(ROOT / "exp_v10_top3_axial"))
 
 import numpy as np
+import copy
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, Dataset
 
 from anat_teacher import AnatPerceptNet25D
-from eval_v9_suite import compute_oar_and_wepl_proxies
 from fullz_saconvnext import (
     FullZ_SAConvNeXtUNetPP,
     HU_MIN,
@@ -59,9 +59,62 @@ from losses_v9 import AnatPerceptLossWrapper, oar_boundary_l1_loss, oar_mean_hu_
 from losses_v10 import hard_oar_boundary_loss, map_shift_l1_loss, slab_zgrad_loss
 from models.perceptual import VGGPerceptual, ssim_loss
 from organ_vocab import NUM_CLASSES, remap_to_compact
-from scripts.eval_native_protocol import init_tissue_accum, load_native_case, score_native_case, summarize_native_results
-from scripts.train_arch_exp import _save_latest, _worker_init_fn, masked_l1, ms_loss
-from scripts.train_hr_25d import BONE_01_THRESH, FastModelEMA, mask_edge_trunc_2d
+
+BONE_01_THRESH = (200.0 - HU_MIN) / HU_RANGE
+
+
+def masked_l1(pred: torch.Tensor, gt: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
+    return ((pred - gt).abs() * mask).sum() / mask.sum().clamp(min=1.0)
+
+
+def ms_loss(pred: torch.Tensor, gt: torch.Tensor, mask: torch.Tensor, scales: tuple[int, ...] = (2, 4)) -> torch.Tensor:
+    total = pred.new_zeros(())
+    for s in scales:
+        p = F.avg_pool2d(pred, s)
+        g = F.avg_pool2d(gt, s)
+        m = F.avg_pool2d(mask, s)
+        total = total + (((p - g).abs() * m).sum() / m.sum().clamp(min=1.0))
+    return total / max(1, len(scales))
+
+
+def mask_edge_trunc_2d(cb_2d: np.ndarray, ct_2d: np.ndarray, mk_2d: np.ndarray) -> np.ndarray:
+    out = (mk_2d > 0.5).astype(np.float32)
+    trunc = (ct_2d <= -1000.0) & (cb_2d > -500.0)
+    out[trunc] = 0.0
+    return out
+
+
+class FastModelEMA:
+    def __init__(self, model: nn.Module, decay: float = 0.996):
+        self.ema = copy.deepcopy(model).eval()
+        for p in self.ema.parameters():
+            p.requires_grad_(False)
+        self.decay = float(decay)
+
+    @torch.no_grad()
+    def update(self, model: nn.Module) -> None:
+        d = self.decay
+        for pe, pm in zip(self.ema.parameters(), model.parameters()):
+            pe.data.mul_(d).add_(pm.data, alpha=1.0 - d)
+        for be, bm in zip(self.ema.buffers(), model.buffers()):
+            be.data.copy_(bm.data)
+
+
+def _save_latest(path: pathlib.Path, obj: dict[str, Any]) -> None:
+    tmp = path.with_suffix(".tmp")
+    torch.save(obj, tmp)
+    tmp.replace(path)
+
+
+def _worker_init_fn(wid: int) -> None:
+    s = (torch.initial_seed() + wid * 1009) % (2**32 - 1)
+    random.seed(s)
+    np.random.seed(s)
+
+
+def _load_native_case(p: pathlib.Path) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    a = np.load(p)
+    return a[0].astype(np.float32), a[1].astype(np.float32), (a[2] > 0.5).astype(np.float32)
 
 
 def make_5fold_all774(split_path: pathlib.Path, seed: int = 42) -> List[List[str]]:
@@ -301,14 +354,15 @@ def eval_fullz_split(
     save_preds_dir: pathlib.Path | None = None,
     ts_masks_dir: pathlib.Path | None = None,
 ) -> dict[str, Any]:
+    """Fast self-contained native scorer (zero monai dep) matching eval_native_protocol math."""
     net.eval()
     if save_preds_dir:
         save_preds_dir.mkdir(parents=True, exist_ok=True)
-    t_accum = init_tissue_accum()
-    rows, oar_rows = [], []
+    maes, psnrs, zgs, bones, softs, dts = [], [], [], [], [], []
+    cases = []
     for s in sorted(subjects):
         anat = s[1:3]
-        cb_hu, gt_hu, mk_np = load_native_case(native_dir / "train" / anat / f"{s}.npy")
+        cb_hu, gt_hu, mk_np = _load_native_case(native_dir / "train" / anat / f"{s}.npy")
         mp = native_dir / "meta" / anat / f"{s}.json"
         meta = json.loads(mp.read_text(encoding="utf-8")) if mp.is_file() else {}
         sp = tuple(float(v) for v in meta.get("spacing", [1.0, 1.0, 3.0]))
@@ -320,18 +374,35 @@ def eval_fullz_split(
         dt = time.perf_counter() - t0
         if save_preds_dir:
             np.save(save_preds_dir / f"{s}.npy", pr_hu.astype(np.float32))
-        rows.append(score_native_case(gt_hu, pr_hu, mk_np, s, anat, dt, t_accum, compute_msssim=compute_msssim))
-        if ts_masks_dir is not None:
-            gp = ts_masks_dir / anat / f"{s}.npz"
-            if gp.is_file():
-                oar_rows.append(compute_oar_and_wepl_proxies(pr_hu, gt_hu, mk_np, np.load(gp)["seg"].astype(np.uint8), anat))
-    out = summarize_native_results("eval_fullz", rows, t_accum)
-    if oar_rows:
-        out["oar_proxies"] = {
-            k: float(np.nanmean([r[k] for r in oar_rows]))
-            for k in ("oar_bnd_mae_hu", "oar_mean_hu_err", "beam_wepl_mm")
-        }
-    return out
+        m = mk_np > 0.5
+        diff = pr_hu - gt_hu
+        mae = float(np.abs(diff[m]).mean())
+        mse = float((diff[m] ** 2).mean())
+        psnr = float(10.0 * np.log10((HU_RANGE ** 2) / max(mse, 1e-6)))
+        mz = m[1:] & m[:-1]
+        zg = float(np.abs((pr_hu[1:] - pr_hu[:-1]) - (gt_hu[1:] - gt_hu[:-1]))[mz].mean()) if mz.any() else 0.0
+        bm = m & (gt_hu >= 200.0)
+        sm = m & (gt_hu > -200.0) & (gt_hu < 200.0)
+        if bm.any():
+            bones.append(float(np.abs(diff[bm]).mean()))
+        if sm.any():
+            softs.append(float(np.abs(diff[sm]).mean()))
+        maes.append(mae); psnrs.append(psnr); zgs.append(zg); dts.append(dt)
+        cases.append({"subj": s, "anatomy": anat, "center": s[3:4], "mae_hu": mae, "psnr_body": psnr, "z_grad_mae_hu": zg, "infer_s": dt})
+    return {
+        "overall": {
+            "mae_hu": {"mean": float(np.mean(maes)), "std": float(np.std(maes))},
+            "psnr_body": {"mean": float(np.mean(psnrs)), "std": float(np.std(psnrs))},
+            "z_grad_mae_hu": {"mean": float(np.mean(zgs)), "std": float(np.std(zgs))},
+            "ms_ssim": {"mean": float("nan")},
+            "infer_seconds": {"mean": float(np.mean(dts))},
+        },
+        "by_tissue": {
+            "bone": {"mae": float(np.mean(bones)) if bones else float("nan")},
+            "soft": {"mae": float(np.mean(softs)) if softs else float("nan")},
+        },
+        "cases": cases,
+    }
 
 
 def main() -> None:
@@ -553,7 +624,7 @@ def main() -> None:
             print(f"  [{a.exp_name} {step}/{num_steps}] loss={loss_acc/denom:.4f} lr={opt.param_groups[1]['lr']:.2e} vram={vram_gb:.2f}GB ({time.time()-t_log:.1f}s)", flush=True)
             loss_acc = 0.0; t_log = time.time()
 
-        if step % 1000 == 0 and step % a.eval_every != 0 and step != num_steps and not a.smoke:
+        if step % 500 == 0 and step % a.eval_every != 0 and step != num_steps and not a.smoke:
             _save_latest(latest_p, {
                 "step": step, "model_state_dict": net.state_dict(), "ema_state_dict": ema.ema.state_dict(),
                 "opt_state_dict": opt.state_dict(), "sched_state_dict": sched.state_dict(),
@@ -590,11 +661,12 @@ def main() -> None:
 
     ck_b = torch.load(out_dir / "best_mae.pt", map_location=dev, weights_only=False)
     ema.ema.load_state_dict(ck_b["model_state_dict"])
-    v_ev = eval_fullz_split(ema.ema, native_dir, val_subjs, dev, patch_xy=a.patch_xy, compute_msssim=True, save_preds_dir=out_dir / "val_preds", ts_masks_dir=ts_dir)
+    print(f"  [SAVE] Exporting final val_preds & val_eval.json (best_mae={best_mae:.3f})", flush=True)
+    v_ev = eval_fullz_split(ema.ema, native_dir, val_subjs, dev, patch_xy=a.patch_xy, compute_msssim=False, save_preds_dir=out_dir / "val_preds", ts_masks_dir=ts_dir)
     (out_dir / "val_eval.json").write_text(json.dumps(v_ev, indent=2), encoding="utf-8")
-    msg = f"[{a.exp_name} DONE] VAL MAE={v_ev['overall']['mae_hu']['mean']:.3f} PSNR={v_ev['overall']['psnr_body']['mean']:.3f} MSSSIM={v_ev['overall']['ms_ssim']['mean']:.4f}"
+    msg = f"[{a.exp_name} DONE] VAL MAE={v_ev['overall']['mae_hu']['mean']:.3f} PSNR={v_ev['overall']['psnr_body']['mean']:.3f} Zg={v_ev['overall']['z_grad_mae_hu']['mean']:.2f} dt={v_ev['overall']['infer_seconds']['mean']:.1f}s"
     if a.eval_test and test_subjs:
-        t_ev = eval_fullz_split(ema.ema, native_dir, test_subjs, dev, patch_xy=a.patch_xy, compute_msssim=True, save_preds_dir=out_dir / "test_preds", ts_masks_dir=ts_dir)
+        t_ev = eval_fullz_split(ema.ema, native_dir, test_subjs, dev, patch_xy=a.patch_xy, compute_msssim=False, save_preds_dir=out_dir / "test_preds", ts_masks_dir=ts_dir)
         (out_dir / "test_eval.json").write_text(json.dumps(t_ev, indent=2), encoding="utf-8")
         msg += f" | TEST MAE={t_ev['overall']['mae_hu']['mean']:.3f}"
     print(msg, flush=True)
