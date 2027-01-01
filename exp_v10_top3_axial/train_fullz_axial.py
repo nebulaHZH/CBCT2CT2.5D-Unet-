@@ -19,6 +19,7 @@ Features:
 from __future__ import annotations
 
 import argparse
+import faulthandler
 import json
 import math
 import pathlib
@@ -26,6 +27,8 @@ import random
 import sys
 import time
 from typing import Any, List, Tuple
+
+faulthandler.enable()
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -366,6 +369,7 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--smoke", type=int, default=0)
     ap.add_argument("--resume", type=int, default=1)
+    ap.add_argument("--disable_cudnn", type=int, default=(1 if sys.platform == "win32" else 0))
     ap.add_argument("--eval_test", type=int, default=0)
     a = ap.parse_args()
 
@@ -373,6 +377,9 @@ def main() -> None:
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(a.seed)
         torch.backends.cudnn.benchmark = False
+        if a.disable_cudnn:
+            torch.backends.cudnn.enabled = False
+            print(f"[{a.exp_name}] Disabled cuDNN (Windows torch 2.14 ConvNeXt backward safety)", flush=True)
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     native_dir, ts_dir = ROOT / a.native_dir, ROOT / a.ts_dir
     out_dir = ROOT / a.out_dir
@@ -540,11 +547,19 @@ def main() -> None:
         opt.step(); opt.zero_grad(set_to_none=True); sched.step(); ema.update(net)
         step += 1; loss_acc += sl
 
-        if step % 200 == 0 or a.smoke:
-            denom = 1 if a.smoke else 200
+        if step % 100 == 0 or a.smoke:
+            denom = 1 if a.smoke else 100
             vram_gb = torch.cuda.max_memory_allocated() / (1024 ** 3)
             print(f"  [{a.exp_name} {step}/{num_steps}] loss={loss_acc/denom:.4f} lr={opt.param_groups[1]['lr']:.2e} vram={vram_gb:.2f}GB ({time.time()-t_log:.1f}s)", flush=True)
             loss_acc = 0.0; t_log = time.time()
+
+        if step % 1000 == 0 and step % a.eval_every != 0 and step != num_steps and not a.smoke:
+            _save_latest(latest_p, {
+                "step": step, "model_state_dict": net.state_dict(), "ema_state_dict": ema.ema.state_dict(),
+                "opt_state_dict": opt.state_dict(), "sched_state_dict": sched.state_dict(),
+                "best_mae": best_mae, "history": history, "args": cfg,
+            })
+            print(f"  [CKPT {step}] saved latest.pt", flush=True)
 
         if (step % a.eval_every == 0 or step == num_steps) and not a.smoke:
             ev = eval_fullz_split(ema.ema, native_dir, val_subjs, dev, patch_xy=a.patch_xy, compute_msssim=False, ts_masks_dir=ts_dir)
