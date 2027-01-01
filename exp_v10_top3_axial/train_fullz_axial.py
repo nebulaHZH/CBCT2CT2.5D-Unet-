@@ -445,6 +445,7 @@ def main() -> None:
     a = ap.parse_args()
 
     random.seed(a.seed); np.random.seed(a.seed); torch.manual_seed(a.seed)
+    torch.set_num_threads(2)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(a.seed)
         torch.backends.cudnn.benchmark = False
@@ -502,6 +503,7 @@ def main() -> None:
     enc_ids = {id(p) for p in net.encoder.parameters()}
     enc_params = [p for p in net.parameters() if id(p) in enc_ids and p.requires_grad]
     dec_params = [p for p in net.parameters() if id(p) not in enc_ids and p.requires_grad]
+    all_trainable = enc_params + dec_params
     opt = torch.optim.AdamW([{"params": enc_params, "lr": a.encoder_lr}, {"params": dec_params, "lr": a.lr}], weight_decay=1e-4)
 
     num_steps = 4 if a.smoke else a.num_steps
@@ -538,10 +540,10 @@ def main() -> None:
     it = iter(dl)
     t_log = time.time()
     loss_acc = 0.0
+    net.train()
     opt.zero_grad(set_to_none=True)
 
     while step < num_steps:
-        net.train()
         sl = 0.0
         for _ in range(a.grad_accum):
             try:
@@ -614,7 +616,7 @@ def main() -> None:
             loss.backward()
             sl += float(loss.item())
 
-        torch.nn.utils.clip_grad_norm_(net.parameters(), 2.0)
+        torch.nn.utils.clip_grad_norm_(all_trainable, 2.0)
         opt.step(); opt.zero_grad(set_to_none=True); sched.step(); ema.update(net)
         step += 1; loss_acc += sl
 
@@ -624,7 +626,7 @@ def main() -> None:
             print(f"  [{a.exp_name} {step}/{num_steps}] loss={loss_acc/denom:.4f} lr={opt.param_groups[1]['lr']:.2e} vram={vram_gb:.2f}GB ({time.time()-t_log:.1f}s)", flush=True)
             loss_acc = 0.0; t_log = time.time()
 
-        if step % 500 == 0 and step % a.eval_every != 0 and step != num_steps and not a.smoke:
+        if step % 100 == 0 and step % a.eval_every != 0 and step != num_steps and not a.smoke:
             _save_latest(latest_p, {
                 "step": step, "model_state_dict": net.state_dict(), "ema_state_dict": ema.ema.state_dict(),
                 "opt_state_dict": opt.state_dict(), "sched_state_dict": sched.state_dict(),
@@ -634,6 +636,7 @@ def main() -> None:
 
         if (step % a.eval_every == 0 or step == num_steps) and not a.smoke:
             ev = eval_fullz_split(ema.ema, native_dir, val_subjs, dev, patch_xy=a.patch_xy, compute_msssim=False, ts_masks_dir=ts_dir)
+            net.train()
             v_mae = float(ev["overall"]["mae_hu"]["mean"])
             v_psnr = float(ev["overall"]["psnr_body"]["mean"])
             v_zg = float(ev["overall"]["z_grad_mae_hu"]["mean"])

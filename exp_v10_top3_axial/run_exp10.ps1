@@ -7,7 +7,7 @@
     [int]$NumSteps = 4000,
     [int]$EvalEvery = 2000,
     [int]$GradAccum = 2,
-    [int]$MaxRetries = 12
+    [int]$MaxRetries = 60
 )
 
 $ErrorActionPreference = "Continue"
