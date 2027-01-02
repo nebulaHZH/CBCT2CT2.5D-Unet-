@@ -329,14 +329,31 @@ def train_fold(
     if latest_p.is_file():
         ck = torch.load(latest_p, map_location=dev, weights_only=False)
         net.load_state_dict(ck["model_state_dict"]); ema.load_state_dict(ck["ema_state_dict"])
-        opt.load_state_dict(ck["opt_state_dict"]); sched.load_state_dict(ck["sched_state_dict"])
+        opt.load_state_dict(ck["opt_state_dict"])
         step = int(ck["step"]); best_mae = float(ck["best_mae"])
+        sched_sd = ck["sched_state_dict"]
+        prev_target = int(ck.get("target_steps", sched_sd.get("T_max", -1)))
+        if prev_target == steps:
+            rem_t = int(sched_sd.get("T_max", steps))
+            if rem_t != steps:
+                for pg in opt.param_groups:
+                    pg.pop("initial_lr", None)
+                sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=rem_t, eta_min=1e-5)
+            sched.load_state_dict(sched_sd)
+        else:
+            cur_lr = float(opt.param_groups[0]["lr"])
+            rem = max(1, steps - step)
+            for pg in opt.param_groups:
+                pg.pop("initial_lr", None)
+            sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=rem, eta_min=1e-5)
+            print(f"[FOLD {fold_idx}] Rebuilt cosine scheduler: target {prev_target} -> {steps} (rem={rem}, lr={cur_lr:.2e})", flush=True)
         print(f"[FOLD {fold_idx}] Resumed step {step}/{steps} (best={best_mae:.3f})", flush=True)
     else:
         print(f"[FOLD {fold_idx}] Training {steps} steps (params={sum(p.numel() for p in net.parameters()):,}, train={len(train_subjs)}, val={len(val_subjs)})", flush=True)
 
     t0 = time.perf_counter()
     loss_acc = 0.0
+    loss_cnt = 0
     net.train()
     while step < steps:
         picks = random.sample(train_subjs, k=2)
@@ -361,7 +378,7 @@ def train_fold(
                 pe.data.mul_(0.995).add_(pm.data, alpha=0.005)
             for be, bm in zip(ema.buffers(), net.buffers()):
                 be.data.copy_(bm.data)
-        step += 1; loss_acc += float(loss.item())
+        step += 1; loss_acc += float(loss.item()); loss_cnt += 1
 
         if step % 500 == 0 or step == steps:
             maes = []
@@ -382,12 +399,18 @@ def train_fold(
                 ck_b["finished"] = True
                 tmp = best_p.with_suffix(".tmp"); torch.save(ck_b, tmp); tmp.replace(best_p)
             tmp_l = latest_p.with_suffix(".tmp")
-            torch.save({"step": step, "model_state_dict": net.state_dict(), "ema_state_dict": ema.state_dict(),
+            torch.save({"step": step, "target_steps": steps, "model_state_dict": net.state_dict(), "ema_state_dict": ema.state_dict(),
                         "opt_state_dict": opt.state_dict(), "sched_state_dict": sched.state_dict(), "best_mae": best_mae}, tmp_l)
             tmp_l.replace(latest_p)
-            print(f"  [F{fold_idx} {step:4d}/{steps}] loss={loss_acc/500:.4f} coarse_val_MAE={v_mae:.3f}HU (best={best_mae:.3f}) dt={time.perf_counter()-t0:.1f}s{tag}", flush=True)
-            loss_acc = 0.0; t0 = time.perf_counter()
+            print(f"  [F{fold_idx} {step:4d}/{steps}] loss={loss_acc/max(1,loss_cnt):.4f} coarse_val_MAE={v_mae:.3f}HU (best={best_mae:.3f}) dt={time.perf_counter()-t0:.1f}s{tag}", flush=True)
+            loss_acc = 0.0; loss_cnt = 0; t0 = time.perf_counter()
             net.train()
+        elif step % 250 == 0:
+            tmp_l = latest_p.with_suffix(".tmp")
+            torch.save({"step": step, "target_steps": steps, "model_state_dict": net.state_dict(), "ema_state_dict": ema.state_dict(),
+                        "opt_state_dict": opt.state_dict(), "sched_state_dict": sched.state_dict(), "best_mae": best_mae}, tmp_l)
+            tmp_l.replace(latest_p)
+            print(f"  [F{fold_idx} {step:4d}/{steps}] ckpt saved (loss={loss_acc/max(1,loss_cnt):.4f})", flush=True)
     return best_p
 
 
@@ -444,7 +467,7 @@ def main() -> None:
     ap.add_argument("--out_dir", default="exp_v10_top3_axial/checkpoints/coarse3d_oof618")
     ap.add_argument("--preds_dir", default="exp_v10_top3_axial/_tmp/coarse3d_preds_618")
     ap.add_argument("--eval_json", default="exp_v10_top3_axial/eval_coarse3d_val.json")
-    ap.add_argument("--steps", type=int, default=2500)
+    ap.add_argument("--steps", type=int, default=4000)
     ap.add_argument("--lr", type=float, default=4e-4)
     ap.add_argument("--seed", type=int, default=42)
     a = ap.parse_args()
